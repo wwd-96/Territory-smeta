@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор сметы</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+        .form-group { margin-bottom: 15px; }
+        label { display: inline-block; width: 200px; }
+        input[type="number"], select { padding: 5px; width: 100px; }
+        button { padding: 10px 15px; background-color: #28a745; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #218838; }
+        #result { margin-top: 20px; font-weight: bold; font-size: 1.25em; }
+    </style>
+</head>
+<body>
+
+<h2>Калькулятор сметы</h2>
+
+<div class="form-group">
+    <label for="area">Площадь (кв.м):</label>
+    <input type="number" id="area" value="0" min="0">
+</div>
+
+<div class="form-group">
+    <label for="workType">Тип работ:</label>
+    <select id="workType">
+        <option value="1000">Косметический ремонт (1000 руб/кв.м)</option>
+        <option value="3000">Капитальный ремонт (3000 руб/кв.м)</option>
+        <option value="5000">Элитный ремонт (5000 руб/кв.м)</option>
+    </select>
+</div>
+
+<button onclick="calculate()">Рассчитать</button>
+
+<div id="result">Итоговая стоимость: 0 руб.</div>
+
+<script>
+    function calculate() {
+        var area = document.getElementById('area').value;
+        var workType = document.getElementById('workType').value;
+        var total = area * workType;
+        document.getElementById('result').innerText = 'Итоговая стоимость: ' + total + ' руб.';
+    }
+</script>
+
+</body>
+</html>
