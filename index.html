@@ -1,172 +1,432 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Интерактивный калькулятор сметы</title>
-    <style>
-        body { font-family: sans-serif; padding: 20px; line-height: 1.5; color: #333; max-width: 800px; margin: auto; }
-        h2 { border-bottom: 2px solid #28a745; padding-bottom: 10px; }
-        .search-box { width: 100%; padding: 10px; margin-bottom: 20px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;font-size: 1em; }
-        .category { margin-bottom: 25px; }
-        .category-title { font-weight: bold; font-size: 1.2em; color: #28a745; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
-        .service-list { display: flex; flex-direction: column; gap: 8px; }
-        .service-item { display: flex; align-items: center; padding: 8px; border: 1px solid #e0e0e0; border-radius: 4px; cursor: pointer; transition: background 0.2s; }
-        .service-item:hover { background-color: #f8f9fa; }
-        .service-item.selected { border-color: #28a745; background-color: #e8f5e9; }
-        .service-name { flex-grow: 1; }
-        .service-price { font-weight: bold; color: #555; margin-right: 15px; }
-        
-        #active-services { margin-top: 30px; border-top: 2px solid #ccc; padding-top: 20px; }
-        .active-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding: 10px; background: #fff; border: 1px solid #ddd; border-radius: 4px; }
-        .active-info { flex-grow: 1; margin-right: 15px; }
-        .active-name { font-weight: bold; }
-        .active-price { font-size: 0.9em; color: #666; }
-        .active-input { width: 100px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; text-align: right; }
-        .remove-btn { color: #d9534f; cursor: pointer; margin-left: 15px; font-weight: bold; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор сметы — Территория ремонта</title>
+  <style>
+    :root {
+      --bg: #141518;
+      --card: #1e2025;
+      --card-2: #262930;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --border: #2f333c;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+    .brand span { color: var(--accent); }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-        button#calculate-btn { margin-top: 20px; padding: 15px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1.1em; width: 100%; }
-        button#calculate-btn:hover { background-color: #218838; }
-        #result { margin-top: 25px; font-weight: bold; font-size: 1.5em; color: #28a745; text-align: center; background: #e8f5e9; padding: 15px; border-radius: 4px; }
-    </style>
+    .seg {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #111;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .kpi.total {
+      background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.05));
+      border-color: rgba(245,158,11,0.5);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0 6px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th.num { text-align: right; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 20px;
+    }
+    @media (max-width: 560px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .ctrl-val {
+      background: var(--card-2);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn {
+      background: var(--accent);
+      color: #111;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .note { font-size: 12px; color: var(--muted); }
+  </style>
 </head>
 <body>
-
-<h2>Калькулятор сметы</h2>
-
-<input type="text" id="search" class="search-box" placeholder="Поиск услуг по названию...">
-
-<div id="catalog">
-    <!-- Черновые работы -->
-    <div class="category">
-        <div class="category-title">Черновые работы</div>
-        <div class="service-list">
-            <div class="service-item" onclick="toggleService(this, 'Демонтаж обоев', 150, 'кв.м')">
-                <span class="service-name">Демонтаж обоев</span>
-                <span class="service-price">150 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Демонтаж линолеума', 100, 'кв.м')">
-                <span class="service-name">Демонтаж линолеума</span>
-                <span class="service-price">100 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Демонтаж плинтуса', 50, 'п.м')">
-                <span class="service-name">Демонтаж плинтуса</span>
-                <span class="service-price">50 руб./п.м</span>
-            </div>
-        </div>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <div class="brand">ТЕРРИТОРИЯ <span>РЕМОНТА</span></div>
+        <div class="subtitle">Онлайн-калькулятор сметы: пеноблок, утепление, сварка</div>
+      </div>
+      <div class="seg">
+        <button type="button" id="btn-work" class="active">Работа</button>
+        <button type="button" id="btn-turnkey">Под ключ</button>
+      </div>
     </div>
 
-    <!-- Отделочные работы -->
-    <div class="category">
-        <div class="category-title">Отделочные работы</div>
-        <div class="service-list">
-            <div class="service-item" onclick="toggleService(this, 'Штукатурка стен', 400, 'кв.м')">
-                <span class="service-name">Штукатурка стен</span>
-                <span class="service-price">400 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Шпаклевка стен', 500, 'кв.м')">
-                <span class="service-name">Шпаклевка стен</span>
-                <span class="service-price">500 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Оклейка обоями', 300, 'кв.м')">
-                <span class="service-name">Оклейка обоями</span>
-                <span class="service-price">300 руб./кв.м</span>
-            </div>
-        </div>
+    <div class="kpi-grid">
+      <div class="kpi total">
+        <div class="kpi-label">Итого ориентир</div>
+        <div class="kpi-val" id="kpi-total">48 400 ₽</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Пеноблок + штукатурка</div>
+        <div class="kpi-val" id="kpi-wall">18 900 ₽</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Отсеки + вытяжка</div>
+        <div class="kpi-val" id="kpi-bins">11 100 ₽</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Металл и сварка</div>
+        <div class="kpi-val" id="kpi-steel">18 400 ₽</div>
+      </div>
     </div>
 
-    <!-- Монтажные работы -->
-    <div class="category">
-        <div class="category-title">Монтажные работы</div>
-        <div class="service-list">
-            <div class="service-item" onclick="toggleService(this, 'Электрика (укладка кабеля)', 50, 'п.м')">
-                <span class="service-name">Электрика (укладка кабеля)</span>
-                <span class="service-price">50 руб./п.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Установка вентиляции', 3000, 'шт.')">
-                <span class="service-name">Установка вентиляции</span>
-                <span class="service-price">3000 руб./шт.</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Монтаж межкомнатной двери', 5000, 'шт.')">
-                <span class="service-name">Монтаж межкомнатной двери</span>
-                <span class="service-price">5000 руб./шт.</span>
-            </div>
-        </div>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Вид работ</th>
+            <th class="num">Объём</th>
+            <th class="num">Расценка</th>
+            <th class="num">Сумма</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Кладка перегородки из пеноблока</td>
+            <td class="num" id="q-masonry">12 м²</td>
+            <td class="num" id="r-masonry">1 100 ₽/м²</td>
+            <td class="num" id="s-masonry">13 200 ₽</td>
+          </tr>
+          <tr>
+            <td>Штукатурка и затирка кладки</td>
+            <td class="num" id="q-plaster">12 м²</td>
+            <td class="num" id="r-plaster">475 ₽/м²</td>
+            <td class="num" id="s-plaster">5 700 ₽</td>
+          </tr>
+          <tr>
+            <td>Монтаж отсеков с утеплением ЭППС</td>
+            <td class="num" id="q-bins">6 м²</td>
+            <td class="num" id="r-bins">1 350 ₽/м²</td>
+            <td class="num" id="s-bins">8 100 ₽</td>
+          </tr>
+          <tr>
+            <td>Сварка и покраска стеллажа</td>
+            <td class="num" id="q-steel">32 м.п.</td>
+            <td class="num" id="r-steel">450 ₽/м.п.</td>
+            <td class="num" id="s-steel">14 400 ₽</td>
+          </tr>
+          <tr id="row-door">
+            <td>Сварка металлоконструкции дверного проёма</td>
+            <td class="num">1 шт.</td>
+            <td class="num" id="r-door">4 000 ₽</td>
+            <td class="num" id="s-door">4 000 ₽</td>
+          </tr>
+          <tr id="row-vent">
+            <td>Подключение вытяжки</td>
+            <td class="num">1 шт.</td>
+            <td class="num" id="r-vent">3 000 ₽</td>
+            <td class="num" id="s-vent">3 000 ₽</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-</div>
 
-<div id="active-services">
-    <h3>Выбранные услуги</h3>
-    <div id="selected-list"></div>
-    <button id="calculate-btn" onclick="calculateTotal()">Рассчитать итоговую стоимость</button>
-</div>
+    <div class="card">
+      <div class="controls">
+        <div>
+          <div class="ctrl-head">
+            <span>Стена из пеноблока</span>
+            <span class="ctrl-val" id="val-wall">12 м²</span>
+          </div>
+          <input id="in-wall" type="range" min="4" max="35" step="1" value="12">
+        </div>
+        <div>
+          <div class="ctrl-head">
+            <span>Отсеки с утеплением ЭППС</span>
+            <span class="ctrl-val" id="val-bins">6 м²</span>
+          </div>
+          <input id="in-bins" type="range" min="2" max="15" step="0.5" value="6">
+        </div>
+        <div>
+          <div class="ctrl-head">
+            <span>Профтруба на стеллаж</span>
+            <span class="ctrl-val" id="val-steel">32 м.п.</span>
+          </div>
+          <input id="in-steel" type="range" min="10" max="80" step="2" value="32">
+        </div>
+        <div>
+          <div class="ctrl-head">
+            <span>Коэффициент (сложность / регион)</span>
+            <span class="ctrl-val" id="val-coef">1.00×</span>
+          </div>
+          <input id="in-coef" type="range" min="0.8" max="1.6" step="0.05" value="1.0">
+        </div>
+      </div>
 
-<div id="result" style="display: none;">Итоговая стоимость: 0 руб.</div>
+      <div class="toggles">
+        <label class="chk">
+          <input type="checkbox" id="chk-door" checked>
+          <span>Сварка дверного проёма</span>
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="chk-vent" checked>
+          <span>Подключение вытяжки</span>
+        </label>
+      </div>
+    </div>
 
-<script>
-    const selectedServices = new Map();
+    <div class="actions">
+      <button type="button" class="btn" id="btn-copy">Скопировать расчёт для отправки в ВК</button>
+      <div class="note" id="copy-status">Расчёт ориентировочный. Точная смета — после замера.</div>
+    </div>
+  </div>
 
-    // Поиск по услугам
-    document.getElementById('search').addEventListener('input', function(e) {
-        const term = e.target.value.toLowerCase();
-        document.querySelectorAll('.service-item').forEach(item => {
-            const name = item.querySelector('.service-name').innerText.toLowerCase();
-            item.style.display = name.includes(term) ? 'flex' : 'none';
-        });
+  <script>
+    const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+    const rub = v => fmt.format(Math.round(v)) + ' ₽';
+
+    let mode = 'work';
+    const baseRates = {
+      work:    { masonry: 1100, plaster: 475, bins: 1350, steel: 450, door: 4000, vent: 3000 },
+      turnkey: { masonry: 2150, plaster: 825, bins: 2500, steel: 830, door: 7500, vent: 5500 }
+    };
+
+    const wallEl = document.getElementById('in-wall');
+    const binsEl = document.getElementById('in-bins');
+    const steelEl = document.getElementById('in-steel');
+    const coefEl = document.getElementById('in-coef');
+    const doorEl = document.getElementById('chk-door');
+    const ventEl = document.getElementById('chk-vent');
+    const btnWork = document.getElementById('btn-work');
+    const btnTurnkey = document.getElementById('btn-turnkey');
+
+    let lastSummaryText = '';
+
+    function calc() {
+      const wall = parseFloat(wallEl.value);
+      const bins = parseFloat(binsEl.value);
+      const steel = parseFloat(steelEl.value);
+      const coef = parseFloat(coefEl.value);
+      const rates = baseRates[mode];
+
+      const rM = Math.round(rates.masonry * coef);
+      const rP = Math.round(rates.plaster * coef);
+      const rB = Math.round(rates.bins * coef);
+      const rS = Math.round(rates.steel * coef);
+      const rD = doorEl.checked ? Math.round(rates.door * coef) : 0;
+      const rV = ventEl.checked ? Math.round(rates.vent * coef) : 0;
+
+      const sM = wall * rM;
+      const sP = wall * rP;
+      const sB = bins * rB;
+      const sS = steel * rS;
+
+      const wallTotal = sM + sP;
+      const binsTotal = sB + rV;
+      const steelTotal = sS + rD;
+      const total = wallTotal + binsTotal + steelTotal;
+
+      document.getElementById('val-wall').textContent = `${wall} м²`;
+      document.getElementById('val-bins').textContent = `${bins} м²`;
+      document.getElementById('val-steel').textContent = `${steel} м.п.`;
+      document.getElementById('val-coef').textContent = `${coef.toFixed(2)}×`;
+
+      document.getElementById('q-masonry').textContent = `${wall} м²`;
+      document.getElementById('r-masonry').textContent = `${rub(rM)}/м²`;
+      document.getElementById('s-masonry').textContent = rub(sM);
+
+      document.getElementById('q-plaster').textContent = `${wall} м²`;
+      document.getElementById('r-plaster').textContent = `${rub(rP)}/м²`;
+      document.getElementById('s-plaster').textContent = rub(sP);
+
+      document.getElementById('q-bins').textContent = `${bins} м²`;
+      document.getElementById('r-bins').textContent = `${rub(rB)}/м²`;
+      document.getElementById('s-bins').textContent = rub(sB);
+
+      document.getElementById('q-steel').textContent = `${steel} м.п.`;
+      document.getElementById('r-steel').textContent = `${rub(rS)}/м.п.`;
+      document.getElementById('s-steel').textContent = rub(sS);
+
+      document.getElementById('row-door').style.opacity = doorEl.checked ? '1' : '0.35';
+      document.getElementById('r-door').textContent = rub(Math.round(rates.door * coef));
+      document.getElementById('s-door').textContent = rub(rD);
+
+      document.getElementById('row-vent').style.opacity = ventEl.checked ? '1' : '0.35';
+      document.getElementById('r-vent').textContent = rub(Math.round(rates.vent * coef));
+      document.getElementById('s-vent').textContent = rub(rV);
+
+      document.getElementById('kpi-wall').textContent = rub(wallTotal);
+      document.getElementById('kpi-bins').textContent = rub(binsTotal);
+      document.getElementById('kpi-steel').textContent = rub(steelTotal);
+      document.getElementById('kpi-total').textContent = rub(total);
+
+      lastSummaryText =
+        `Предварительный расчёт (${mode === 'work' ? 'только работа' : 'под ключ'}):\n` +
+        `• Стена из пеноблока + штукатурка: ${wall} м² — ${rub(wallTotal)}\n` +
+        `• Отсеки с утеплением ЭППС: ${bins} м² — ${rub(sB)}\n` +
+        `• Сварка стеллажа: ${steel} м.п. — ${rub(sS)}\n` +
+        (doorEl.checked ? `• Сварка дверного проёма: ${rub(rD)}\n` : '') +
+        (ventEl.checked ? `• Подключение вытяжки: ${rub(rV)}\n` : '') +
+        `Итого ориентировочно: ${rub(total)}`;
+    }
+
+    btnWork.addEventListener('click', () => {
+      mode = 'work';
+      btnWork.classList.add('active');
+      btnTurnkey.classList.remove('active');
+      calc();
     });
 
-    // Добавление/удаление услуги из сметы
-    function toggleService(element, name, price, unit) {
-        const listContainer = document.getElementById('selected-list');
-        
-        if (selectedServices.has(name)) {
-            // Удаление
-            selectedServices.delete(name);
-            element.classList.remove('selected');
-            document.getElementById(`row-${name}`).remove();
-        } else {
-            // Добавление
-            selectedServices.set(name, { price: price, unit: unit, qty: 0 });
-            element.classList.add('selected');
+    btnTurnkey.addEventListener('click', () => {
+      mode = 'turnkey';
+      btnTurnkey.classList.add('active');
+      btnWork.classList.remove('active');
+      calc();
+    });
 
-            const row = document.createElement('div');
-            row.className = 'active-row';
-            row.id = `row-${name}`;
-            row.innerHTML = `
-                <div class="active-info">
-                    <div class="active-name">${name}</div>
-                    <div class="active-price">${price} руб. за ${unit}</div>
-                </div>
-                <input type="number" class="active-input" placeholder="Кол-во (${unit})" min="0" oninput="updateQty('${name}', this.value)">
-                <span class="remove-btn" onclick="removeService('${name}')">✕</span>
-            `;
-            listContainer.appendChild(row);
-        }
-    }
+    [wallEl, binsEl, steelEl, coefEl, doorEl, ventEl].forEach(el => el.addEventListener('input', calc));
 
-    function updateQty(name, value) {
-        if (selectedServices.has(name)) {
-            selectedServices.get(name).qty = parseFloat(value) || 0;
-        }
-    }
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(lastSummaryText);
+        status.textContent = 'Скопировано! Вставьте расчёт в сообщения группы ВК.';
+      } catch {
+        status.textContent = 'Не удалось скопировать автоматически — сделайте скриншот расчёта.';
+      }
+    });
 
-    function removeService(name) {
-        const item = Array.from(document.querySelectorAll('.service-name')).find(el => el.innerText === name);
-        if (item) {
-            toggleService(item.parentElement, name, 0, '');
-        }
-    }
-
-    function calculateTotal() {
-        let total = 0;
-        selectedServices.forEach((data) => {
-            total += data.price * data.qty;
-        });
-
-        const resultDiv = document.getElementById('result');
-        resultDiv.style.display = 'block';
-        resultDiv.innerText = 'Итоговая стоимость: ' + total.toLocaleString() + ' руб.';
-    }
-</script>
-
-</body>
-</html>
+    calc();
+  </script>
