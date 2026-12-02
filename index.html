@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <title>Калькулятор сметы</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
-        .form-group { margin-bottom: 15px; }
-        label { display: inline-block; width: 200px; }
-        input[type="number"], select { padding: 5px; width: 100px; }
-        button { padding: 10px 15px; background-color: #28a745; color: white; border: none; cursor: pointer; }
+        body { font-family: sans-serif; padding: 15px; line-height: 1.5; color: #333; }
+        h2 { border-bottom: 2px solid #28a745; padding-bottom: 10px; }
+        .form-group { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; max-width: 500px; }
+        label { flex-grow: 1; margin-right: 10px; font-size: 0.95em; }
+        input[type="number"] { padding: 8px; width: 90px; border: 1px solid #ccc; border-radius: 4px; text-align: right; }
+        button { margin-top: 15px; padding: 12px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; width: 100%; max-width: 500px; }
         button:hover { background-color: #218838; }
-        #result { margin-top: 20px; font-weight: bold; font-size: 1.25em; }
+        #result { margin-top: 20px; font-weight: bold; font-size: 1.3em; color: #28a745; }
     </style>
 </head>
 <body>
@@ -18,17 +19,23 @@
 <h2>Калькулятор сметы</h2>
 
 <div class="form-group">
-    <label for="area">Площадь (кв.м):</label>
-    <input type="number" id="area" value="0" min="0">
+    <label for="block">Кладка перегородки из пеноблока (кв.м):</label>
+    <input type="number" id="block" value="0" min="0">
 </div>
 
 <div class="form-group">
-    <label for="workType">Тип работ:</label>
-    <select id="workType">
-        <option value="1000">Косметический ремонт (1000 руб/кв.м)</option>
-        <option value="3000">Капитальный ремонт (3000 руб/кв.м)</option>
-        <option value="5000">Элитный ремонт (5000 руб/кв.м)</option>
-    </select>
+    <label for="plaster">Штукатурка и затирка кладки (кв.м):</label>
+    <input type="number" id="plaster" value="0" min="0">
+</div>
+
+<div class="form-group">
+    <label for="insulation">Монтаж отсеков с утеплением ЭППС (кв.м):</label>
+    <input type="number" id="insulation" value="0" min="0">
+</div>
+
+<div class="form-group">
+    <label for="welding">Сварка и покраска стеллажа (м.п.):</label>
+    <input type="number" id="welding" value="0" min="0">
 </div>
 
 <button onclick="calculate()">Рассчитать</button>
@@ -36,12 +43,21 @@
 <div id="result">Итоговая стоимость: 0 руб.</div>
 
 <script>
-    function calculate() {
-        var area = document.getElementById('area').value;
-        var workType = document.getElementById('workType').value;
-        var total = area * workType;
-        document.getElementById('result').innerText = 'Итоговая стоимость: ' + total + ' руб.';
-    }
+function calculate() {
+    var block = parseFloat(document.getElementById('block').value) || 0;
+    var plaster = parseFloat(document.getElementById('plaster').value) || 0;
+    var insulation = parseFloat(document.getElementById('insulation').value) || 0;
+    var welding = parseFloat(document.getElementById('welding').value) || 0;
+
+    var priceBlock = 1045; 
+    var pricePlaster = 451;
+    var priceInsulation = 1283;
+    var priceWelding = 428;
+
+    var total = (block * priceBlock) + (plaster * pricePlaster) + (insulation * priceInsulation) + (welding * priceWelding);
+    
+    document.getElementById('result').innerText = 'Итоговая стоимость: ' + total.toLocaleString() + ' руб.';
+}
 </script>
 
 </body>
