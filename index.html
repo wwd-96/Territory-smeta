@@ -1,244 +1,897 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Интерактивный калькулятор сметы</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 20px; line-height: 1.5; color: #333; max-width: 800px; margin: auto; background-color: #f9f9f9; }
-        h2 { text-align: center; color: #2c3e50; }
-        .search-box { width: 100%; padding: 12px; margin-bottom: 20px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 8px; font-size: 1em; }
-        
-        details { border: 1px solid #ddd; border-radius: 8px; margin-bottom: 12px; background: #fff; transition: box-shadow 0.2s; }
-        details[open] { box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-color: #28a745; }
-        summary { padding: 16px; font-weight: bold; font-size: 1.1em; color: #28a745; cursor: pointer; outline: none; list-style: none; display: flex; justify-content: space-between; align-items: center; border-radius: 8px; }
-        summary::-webkit-details-marker { display: none; }
-        summary::after { content: '▼'; font-size: 0.8em; color: #777; transition: transform 0.2s; }
-        details[open] summary::after { transform: rotate(180deg); color: #28a745; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор мастера — Территория ремонта</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1b1e23;
+      --card2: #242830;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-h: #d97706;
+      --border: #2e333d;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --r: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .hidden { display: none !important; }
 
-        .service-list { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
-        .service-item { display: flex; align-items: center; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px; cursor: pointer; transition: background 0.2s, border-color 0.2s; background: #fafafa; }
-        .service-item:hover { background-color: #f1f1f1; }
-        .service-item.selected { border-color: #28a745; background-color: #e8f5e9; }
-        .service-name { flex-grow: 1; font-weight: 500; }
-        .service-price { font-weight: bold; color: #555; margin-left: 10px; }
-        
-        #active-services { margin-top: 35px; border-top: 2px solid #28a745; padding-top: 20px; }
-        .active-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 12px; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .active-info { flex-grow: 1; margin-right: 15px; }
-        .active-name { font-weight: bold; color: #333; }
-        .active-price { font-size: 0.85em; color: #666; margin-top: 2px; }
-        .active-input { width: 110px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; text-align: right; font-size: 1em; }
-        .remove-btn { color: #e74c3c; cursor: pointer; margin-left: 15px; font-size: 1.2em; font-weight: bold; padding: 0 5px; }
+    .lock-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    .lock-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .lock-title span { color: var(--accent); }
+    .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .lock-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .lock-err { color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 
-        .action-container { margin-top: 30px; display: flex; flex-direction: column; gap: 15px; align-items: center; }
-        button#calculate-btn { padding: 15px 25px; background-color: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1em; font-weight: bold; width: 100%; transition: background 0.2s; }
-        button#calculate-btn:hover { background-color: #218838; }
-        
-        button#send-btn { padding: 15px 25px; background-color: #0077ff; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1em; font-weight: bold; width: 100%; display: none; transition: background 0.2s; }
-        button#send-btn:hover { background-color: #0062cc; }
+    .app { max-width: 920px; margin: 0 auto; padding: 16px 14px 110px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .brand { font-size: 19px; font-weight: 800; }
+    .brand span { color: var(--accent); }
+    .btn {
+      background: var(--accent);
+      color: #111;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-h); }
+    .btn-ghost {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
 
-        #result { font-weight: bold; font-size: 1.6em; color: #28a745; text-align: center; background: #e8f5e9; padding: 15px; border-radius: 8px; border: 1px solid #c8e6c9; width: 100%; display: none; }
-    </style>
+    .rules-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .rules-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .rule-item {
+      background: var(--card2);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .rule-lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .seg {
+      display: flex;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--accent); color: #111; }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-in, .cat-sel, .coef-in {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .search-in { flex: 1; min-width: 200px; }
+    .cat-sel { min-width: 210px; }
+    .coef-in { width: 110px; }
+
+    .cat-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .cat-head {
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--card2);
+      border-left: 4px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .cat-count { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 14px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 13.5px;
+    }
+    .item-row.blocked { opacity: 0.35; pointer-events: none; }
+    .item-price { color: var(--accent); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .qty-in {
+      width: 74px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .item-sum { min-width: 82px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    @media (max-width: 600px) {
+      .item-row { grid-template-columns: 1fr auto; gap: 6px 10px; }
+      .item-name { grid-column: 1 / -1; }
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(20, 22, 26, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      z-index: 20;
+    }
+    .bottom-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .total-val { font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .total-sub { font-size: 12px; color: var(--muted); }
+  </style>
 </head>
 <body>
 
-<h2>Калькулятор сметы</h2>
+  <div id="lock-screen" class="lock-wrap">
+    <div class="lock-box">
+      <div class="lock-title">ТЕРРИТОРИЯ <span>РЕМОНТА</span></div>
+      <div class="lock-sub">Личный калькулятор мастера. Введите пароль для входа:</div>
+      <input id="pass-in" class="lock-input" type="password" placeholder="Пароль (по умолчанию: 2026)">
+      <div id="pass-err" class="lock-err"></div>
+      <button type="button" id="pass-btn" class="btn" style="width:100%;">Войти</button>
+    </div>
+  </div>
 
-<input type="text" id="search" class="search-box" placeholder="Поиск услуг по названию...">
+  <div id="app" class="app hidden">
+    <div class="topbar">
+      <div>
+        <div class="brand">ТЕРРИТОРИЯ <span>РЕМОНТА</span> · Калькулятор мастера</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="btn-reset" class="btn btn-ghost btn-sm">Сбросить всё</button>
+        <button type="button" id="btn-lock" class="btn btn-ghost btn-sm">Заблокировать</button>
+      </div>
+    </div>
 
-<div id="catalog">
-    <!-- Черновые работы -->
-    <details>
-        <summary>Черновые работы</summary>
-        <div class="service-list">
-            <div class="service-item" onclick="toggleService(this, 'Демонтаж обоев', 150, 'кв.м')">
-                <span class="service-name">Демонтаж обоев</span>
-                <span class="service-price">150 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Демонтаж линолеума', 100, 'кв.м')">
-                <span class="service-name">Демонтаж линолеума</span>
-                <span class="service-price">100 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Демонтаж плинтуса', 50, 'п.м')">
-                <span class="service-name">Демонтаж плинтуса</span>
-                <span class="service-price">50 руб./п.м</span>
-            </div>
+    <div class="rules-card">
+      <div class="rules-title">Взаимоисключающие режимы (защита от двойного счёта)</div>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <div class="rule-lbl">Ленточный фундамент</div>
+          <div class="seg" data-rule="lenta">
+            <button type="button" data-val="pack" class="active">Пакет (5 500 ₽/м³)</button>
+            <button type="button" data-val="steps">По этапам</button>
+          </div>
         </div>
-    </details>
-
-    <!-- Отделочные работы -->
-    <details>
-        <summary>Отделочные работы</summary>
-        <div class="service-list">
-            <div class="service-item" onclick="toggleService(this, 'Штукатурка стен', 400, 'кв.м')">
-                <span class="service-name">Штукатурка стен</span>
-                <span class="service-price">400 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Шпаклевка стен', 500, 'кв.м')">
-                <span class="service-name">Шпаклевка стен</span>
-                <span class="service-price">500 руб./кв.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Оклейка обоями', 300, 'кв.м')">
-                <span class="service-name">Оклейка обоями</span>
-                <span class="service-price">300 руб./кв.м</span>
-            </div>
+        <div class="rule-item">
+          <div class="rule-lbl">Металлокаркас перегородки</div>
+          <div class="seg" data-rule="metal">
+            <button type="button" data-val="base" class="active">База (1 500 ₽)</button>
+            <button type="button" data-val="loft">Лофт (2 400 ₽)</button>
+          </div>
         </div>
-    </details>
-
-    <!-- Монтажные работы -->
-    <details>
-        <summary>Монтажные работы</summary>
-        <div class="service-list">
-            <div class="service-item" onclick="toggleService(this, 'Электрика (укладка кабеля)', 50, 'п.м')">
-                <span class="service-name">Электрика (укладка кабеля)</span>
-                <span class="service-price">50 руб./п.м</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Установка вентиляции', 3000, 'шт.')">
-                <span class="service-name">Установка вентиляции</span>
-                <span class="service-price">3000 руб./шт.</span>
-            </div>
-            <div class="service-item" onclick="toggleService(this, 'Монтаж межкомнатной двери', 5000, 'шт.')">
-                <span class="service-name">Монтаж межкомнатной двери</span>
-                <span class="service-price">5000 руб./шт.</span>
-            </div>
+        <div class="rule-item">
+          <div class="rule-lbl">Кровля (стропила и металл)</div>
+          <div class="seg" data-rule="roof">
+            <button type="button" data-val="simple" class="active">Простая</button>
+            <button type="button" data-val="complex">Сложная</button>
+          </div>
         </div>
-    </details>
-</div>
+        <div class="rule-item">
+          <div class="rule-lbl">Натяжной потолок</div>
+          <div class="seg" data-rule="ceil">
+            <button type="button" data-val="pvc" class="active">ПВХ (550 ₽)</button>
+            <button type="button" data-val="fabric">Ткань (1 100 ₽)</button>
+          </div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-lbl">Террасная доска</div>
+          <div class="seg" data-rule="deck">
+            <button type="button" data-val="straight" class="active">Прямая</button>
+            <button type="button" data-val="diag">Диагональ (1 500 ₽)</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-<div id="active-services">
-    <h3>Выбранные услуги</h3>
-    <div id="selected-list"></div>
-</div>
+    <div class="filters">
+      <input id="search-in" class="search-in" type="search" placeholder="Поиск по работам (например: пеноблок, розетки, плитка)...">
+      <select id="cat-sel" class="cat-sel">
+        <option value="all">Все 18 категорий</option>
+      </select>
+      <input id="coef-in" class="coef-in" type="number" step="0.05" min="0.5" max="3" value="1.0" title="Коэффициент (сложность/скидка)">
+    </div>
 
-<div class="action-container">
-    <button id="calculate-btn" onclick="calculateTotal()">Рассчитать итоговую стоимость</button>
-    <div id="result">Итоговая стоимость: 0 руб.</div>
-    <button id="send-btn" onclick="copyEstimate()">Скопировать расчёт для ВК</button>
-</div>
+    <div id="catalog"></div>
+  </div>
+
+  <div id="bottom-bar" class="bottom-bar hidden">
+    <div class="bottom-inner">
+      <div>
+        <div class="total-val" id="grand-total">0 ₽</div>
+        <div class="total-sub" id="grand-sub">Выбрано позиций: 0</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="copy-msg" style="font-size:12px; color:var(--ok);"></span>
+        <button type="button" id="btn-copy" class="btn">Скопировать смету</button>
+      </div>
+    </div>
+  </div>
 
 <script>
-    const selectedServices = new Map();
+const MASTER_PASS = '2026';
 
-    // Поиск по услугам с автоматическим раскрытием категорий
-    document.getElementById('search').addEventListener('input', function(e) {
-        const term = e.target.value.toLowerCase();
-        
-        document.querySelectorAll('.service-item').forEach(item => {
-            const name = item.querySelector('.service-name').innerText.toLowerCase();
-            const isMatch = name.includes(term);
-            item.style.display = isMatch ? 'flex' : 'none';
-            
-            if (term.length > 0 && isMatch) {
-                item.closest('details').open = true;
-            }
-        });
+const DATA = [
+  { cat: "1. Штукатурные и малярные работы", items: [
+    ["Укрывка плёнкой и скотчем", "м²", 80],
+    ["Грунтовка стен в один слой", "м²", 80],
+    ["Грунтовка стен в два слоя", "м²", 150],
+    ["Грунтовка стен в три слоя", "м²", 210],
+    ["Грунтовка потолка в один слой", "м²", 90],
+    ["Грунтовка потолка в два слоя", "м²", 160],
+    ["Грунтовка потолка в три слоя", "м²", 220],
+    ["Грунтовка бетоноконтакт", "м²", 150],
+    ["Монтаж сетки штукатурной", "м²", 100],
+    ["Монтаж сетки фасадной", "м²", 160],
+    ["Монтаж сетки металлической", "м²", 200],
+    ["Монтаж сетки стеклотканевой", "м²", 300],
+    ["Установка штукатурных уголков", "пог. м", 120],
+    ["Монтаж декоративного ПВХ-уголка", "пог. м", 120],
+    ["Профиль примыкания к оконной раме", "пог. м", 200],
+    ["Штукатурка стен в один слой под шпатель", "м²", 400],
+    ["Штукатурка стен под маяки до 30 мм", "м²", 750],
+    ["Штукатурка откосов по маякам", "пог. м", 650],
+    ["Фактурная штукатурка", "м²", 1000],
+    ["Стеклохолст (паутинка)", "м²", 350],
+    ["Шпатлёвка стен без шлифования (1 слой)", "м²", 450],
+    ["Шпатлёвка стен под обои (2 слоя)", "м²", 800],
+    ["Шпатлёвка под покраску с шлифованием (2–3 слоя)", "м²", 1200, "paint_putty"],
+    ["Шпатлёвка потолков без шлифования (1 слой)", "м²", 500],
+    ["Шпатлёвка потолка без шлифования (2 слоя)", "м²", 900],
+    ["Шпатлёвка откосов без шлифования", "пог. м", 700],
+    ["Шпатлёвка откосов под покраску с шлифованием", "пог. м", 950, "paint_slope_putty"],
+    ["Ошкуривание / шлифовка стен (не плюсовать к покраске)", "м²", 150, "sand_wall"],
+    ["Ошкуривание / шлифовка откосов (не плюсовать к покраске)", "пог. м", 150, "sand_slope"],
+    ["Оклейка обоев (флизелин, винил)", "м²", 300],
+    ["Окраска стен в один слой", "м²", 250],
+    ["Окраска стен в два слоя", "м²", 500],
+    ["Окраска потолка в один слой", "м²", 300],
+    ["Окраска потолков в два слоя", "м²", 550],
+    ["Окраска откосов в два слоя", "пог. м", 350],
+    ["Герметизация примыканий акрилом", "пог. м", 120]
+  ]},
+  { cat: "2. Гипсокартон (ГКЛ), каркасы и OSB", items: [
+    ["Монтаж металлокаркаса (стены)", "м²", 400],
+    ["Монтаж металлокаркаса (потолок)", "м²", 600],
+    ["Монтаж деревянного каркаса", "м²", 700],
+    ["Монтаж откосов, ниш, коробов", "пог. м", 600],
+    ["Монтаж сложных элементов и инсталляций", "м²", 1300],
+    ["Укладка звукотеплоизоляции в каркас", "м²", 200],
+    ["Обшивка каркаса ГКЛ (стены, 1-й слой)", "м²", 400],
+    ["Обшивка каркаса ГКЛ (стены, 2-й слой)", "м²", 250],
+    ["Обшивка каркаса ГКЛ (потолок, 1-й слой)", "м²", 450],
+    ["Обшивка каркаса ГКЛ (потолок, 2-й слой)", "м²", 300],
+    ["Армирование швов", "пог. м", 200],
+    ["Отверстие в потолке ГКЛ", "шт.", 200],
+    ["Установка ревизионного люка (пластик/металл)", "шт.", 600],
+    ["Люк скрытого монтажа в ГКЛ под покраску", "шт.", 1500],
+    ["Люк скрытого монтажа под плитку", "шт.", 3500],
+    ["Арка из ГКЛ под обои под ключ", "шт.", 7000],
+    ["Арка из ГКЛ под покраску под ключ", "шт.", 10000],
+    ["Обшивка OSB плитой (стены)", "м²", 400],
+    ["Обшивка OSB плитой (потолок)", "м²", 450]
+  ]},
+  { cat: "3. Плиточные работы и панели ПВХ", items: [
+    ["Гидроизоляция пола", "м²", 350],
+    ["Гидроизоляционная лента", "пог. м", 200],
+    ["Укладка плитки (база)", "м²", 1800],
+    ["Укладка керамогранита (до 60×60)", "м²", 2400],
+    ["Крупный формат керамогранита (от 60×120)", "м²", 3600],
+    ["Затирка швов (цемент)", "м²", 300],
+    ["Затирка швов (эпоксид)", "м²", 900],
+    ["Запил плитки под 45°", "пог. м", 1200],
+    ["Отверстие в плитке / керамограните", "шт.", 450],
+    ["Монтаж панелей ПВХ", "м²", 700],
+    ["Откосы окна (кварцвинил)", "пог. м", 900]
+  ]},
+  { cat: "4. Полы и стяжка", items: [
+    ["Грунтовка полов (1-й слой)", "м²", 50],
+    ["Грунтовка полов в два слоя", "м²", 90],
+    ["Грунтовка бетоноконтакт (полы)", "м²", 110],
+    ["Укладка плёнок, гидро-/пароизоляция", "м²", 200],
+    ["Укладка ППС / Шуманет / термозвукоизол", "м²", 200],
+    ["Армирование полов металлической сеткой", "м²", 100],
+    ["Установка маяков для стяжки", "м²", 100],
+    ["Монтаж демпферной ленты", "пог. м", 40],
+    ["Стяжка пола по маякам (до 50 мм)", "м²", 650],
+    ["Наливной пол до 5 м² (фикс)", "помещ.", 4500],
+    ["Наливной пол до 10 мм (до 25 м²)", "м²", 500],
+    ["Наливной пол 10–30 мм (до 25 м²)", "м²", 700],
+    ["Наливной пол до 10 мм (от 25 м²)", "м²", 300],
+    ["Наливной пол 10–30 мм (от 25 м²)", "м²", 350],
+    ["Установка лаг в квартире", "м²", 300],
+    ["Антисептирование бруса", "м²", 200],
+    ["Укладка OSB на ровное основание", "м²", 250],
+    ["Укладка OSB на бетон с засверливанием", "м²", 350],
+    ["Укладка OSB (сложная геометрия)", "м²", 1500],
+    ["Подложка", "м²", 50],
+    ["Монтаж линолеума", "м²", 500],
+    ["Холодная сварка швов", "пог. м", 250],
+    ["Монтаж ламината (палубная раскладка)", "м²", 600],
+    ["Монтаж ламината (диагональ / ёлочка)", "м²", 800],
+    ["Проклейка замков герметиком", "м²", 100],
+    ["Кварцвинил SPC, LVT (замковый)", "м²", 700],
+    ["Кварцвинил SPC, LVT (клеевой / ёлочка)", "м²", 1400],
+    ["Вырез под трубы и обход коробок", "шт.", 300],
+    ["Монтаж плинтуса (пластик)", "пог. м", 200],
+    ["Монтаж плинтуса (МДФ)", "пог. м", 300],
+    ["Монтаж плинтуса (дюрополимер, полиуретан)", "пог. м", 400],
+    ["Покраска + склейка стыков + шпатлёвка плинтуса", "пог. м", 450],
+    ["Монтаж плинтуса алюминиевый", "пог. м", 500],
+    ["Порожек накладной (алюминий, ПВХ)", "шт.", 350],
+    ["Порожек скрытого монтажа (Т-профиль)", "шт.", 500],
+    ["Порожек разноуровневый", "шт.", 500]
+  ]},
+  { cat: "5. Двери", items: [
+    ["Монтаж межкомнатных дверей (1–2 шт.)", "шт.", 5000],
+    ["Монтаж межкомнатных дверей (от 3 шт.)", "шт.", 3500],
+    ["Монтаж двухстворчатых дверей", "шт.", 7500],
+    ["Монтаж раздвижной двери-купе", "шт.", 7500],
+    ["Монтаж двери скрытого монтажа", "шт.", 11000],
+    ["Монтаж входной двери (стандарт)", "шт.", 7000],
+    ["Отделка откосов входной двери", "проём", 4500],
+    ["Установка комплекта доборов", "проём", 1500],
+    ["Врезка скрытых петель", "шт.", 700],
+    ["Регулировка и доборка фурнитуры", "шт.", 600]
+  ]},
+  { cat: "6. Кладка (кирпич, пеноблок, газобетон)", items: [
+    ["Кладка перегородки в 1/2 кирпича", "м²", 1250],
+    ["Кладка стены в 1 кирпич", "м²", 2400],
+    ["Кладка массивных стен из кирпича", "м³", 3500],
+    ["Лицевая кладка кирпича (под расшивку)", "м²", 1800],
+    ["Кладка перегородки из пеноблока (75–100 мм)", "м²", 900],
+    ["Кладка перегородки из пеноблока (150–200 мм)", "м²", 1200],
+    ["Укладка газобетона на клей-пену", "м²", 850],
+    ["Кладка несущих / наружных стен (пеноблок)", "м³", 3500],
+    ["Первый ряд газобетона на ЦПР с ГИ", "пог. м", 350],
+    ["Шлифовка рядов газобетона", "м²", 80],
+    ["Армирование кладки", "пог. м", 150],
+    ["Привязка перегородки к стене", "шт.", 150],
+    ["Запенивание по верху перегородки", "пог. м", 150],
+    ["Перемычка над проёмом (уголок/швеллер/U-блок)", "проём", 1500],
+    ["Монолитная перемычка в U-блоках", "проём", 1800],
+    ["Армопояс в U-блоках", "пог. м", 1100],
+    ["Армопояс с несъёмной опалубкой из газобетона", "пог. м", 1400],
+    ["Резка / доборка под фронтон или скос", "пог. м", 300],
+    ["Выпиливание нового проёма в газобетоне", "проём", 3500],
+    ["Расширение существующего проёма", "пог. м", 900],
+    ["Заделка штроб и выбоин в газобетоне", "пог. м", 150],
+    ["Замена треснувшего блока в кладке", "шт.", 1200],
+    ["Разборка бухтящего участка с расчисткой", "участ.", 1500],
+    ["Заделка участка кирпичом (до ~0,5 м²)", "участ.", 3500],
+    ["Заделка проёма / участка пеноблоком (до ~1 м²)", "участ.", 2500]
+  ]},
+  { cat: "7. Утепление ЭППС (Пеноплекс)", items: [
+    ["Укладка ЭППС на пол (1-й слой)", "м²", 250],
+    ["Укладка ЭППС на пол (2-й слой)", "м²", 180],
+    ["Подрезка и обход труб в слое ЭППС", "пог. м", 150],
+    ["Монтаж ЭППС на стены / балкон", "м²", 450],
+    ["Монтаж ЭППС на фасад (до 100 мм)", "м²", 450],
+    ["Монтаж ЭППС на цоколь / фундамент", "м²", 500],
+    ["Монтаж ЭППС на потолок снизу", "м²", 550],
+    ["Запенивание и проклейка стыков ЭППС", "пог. м", 60],
+    ["Зачёсывание глянца ЭППС", "м²", 120],
+    ["Базовый армирующий слой по ЭППС", "м²", 450]
+  ]},
+  { cat: "8. Сварка и металлоконструкции", items: [
+    ["Резка профильной трубы в размер", "рез", 100],
+    ["Зачистка и обезжиривание металла", "пог. м", 100],
+    ["Сборка и сварка каркаса перегородки (база)", "м²", 1500, "metal_base"],
+    ["Сборка и сварка сложного каркаса (лофт)", "м²", 2400, "metal_loft"],
+    ["Сварка стыка / узла профтрубы", "узел", 350],
+    ["Вварка перемычки / закладной", "шт.", 450],
+    ["Усиление угла косынкой / накладкой", "шт.", 300],
+    ["Зачистка сварного шва в плоскость", "узел", 250],
+    ["Изготовление и приварка монтажной пятки", "шт.", 400],
+    ["Крепление сварного каркаса (анкера)", "точка", 350],
+    ["Сверление отверстий в металле (до 12 мм)", "шт.", 100],
+    ["Грунтование металлокаркаса (1 слой)", "пог. м", 150],
+    ["Окраска металлокаркаса (1 слой)", "пог. м", 180]
+  ]},
+  { cat: "9. Электрика", items: [
+    ["Штробление стен (бетон, монолит)", "пог. м", 500],
+    ["Штробление стен (кирпич)", "пог. м", 250],
+    ["Штробление стен (ГКЛ, газобетон)", "пог. м", 200],
+    ["Штробление потолка под проводку", "пог. м", 600],
+    ["Замазка штробы (черновая)", "пог. м", 100],
+    ["Прокладка кабеля (черновая)", "пог. м", 100],
+    ["Прокладка кабеля в кабель-канале", "пог. м", 180],
+    ["Прокладка кабеля в гофре", "пог. м", 220],
+    ["Гнёзда под подрозетники", "шт.", 500],
+    ["Вмазка подрозетников", "шт.", 150],
+    ["Распаечные коробки с расключением", "шт.", 1500],
+    ["Чистовой монтаж розеток и выключателей", "шт.", 400],
+    ["Монтаж светодиодной ленты", "пог. м", 500],
+    ["Врезка щита в бетон (12 мод.)", "шт.", 4000],
+    ["Врезка щита в бетон (24 мод.)", "шт.", 5500],
+    ["Врезка щита в кирпич (12 мод.)", "шт.", 3500],
+    ["Врезка щита в кирпич (24 мод.)", "шт.", 4000],
+    ["Врезка щита в газобетон (12 мод.)", "шт.", 2500],
+    ["Врезка щита в газобетон (24 мод.)", "шт.", 3500],
+    ["Врезка щита в ГКЛ (12 мод.)", "шт.", 2000],
+    ["Врезка щита в ГКЛ (24 мод.)", "шт.", 3000],
+    ["Установка накладного щита (до 12 мод.)", "шт.", 1100],
+    ["Установка накладного щита (18–24 мод.)", "шт.", 2000],
+    ["Сборка и расключение щита (12 мод.)", "шт.", 4200],
+    ["Сборка и расключение щита (24 мод.)", "шт.", 7980],
+    ["Сборка DIN-рейки / перемычек", "шт.", 250],
+    ["Однополюсный автомат (мини-щит)", "шт.", 400],
+    ["Шина N или PE (мини-щит)", "шт.", 200]
+  ]},
+  { cat: "10. Сантехника и отопление", items: [
+    ["Замена вводного крана на стояке", "шт.", 1500],
+    ["Установка / замена счётчика воды", "шт.", 1700],
+    ["Сборка узла ввода (на линию)", "узел", 2500],
+    ["Монтаж коллектора (на одну воду)", "шт.", 2500],
+    ["Установка магистрального фильтра", "шт.", 2500],
+    ["Система защиты от протечек", "компл.", 5500],
+    ["Штробление под трубы (бетон, монолит)", "пог. м", 700],
+    ["Штробление под трубы (кирпич, газобетон)", "пог. м", 400],
+    ["Разводка воды (ПП / МП, ХВС + ГВС)", "точка", 3500],
+    ["Разводка воды (сшитый ПЭ, ХВС + ГВС)", "точка", 4200],
+    ["Разводка воды (одна вода)", "точка", 2000],
+    ["Опрессовка системы водоснабжения", "усл.", 2000],
+    ["Разводка канализации (Ø 40–50 мм)", "точка", 1200],
+    ["Разводка канализации (Ø 110 мм)", "точка", 1800],
+    ["Переход с чугуна на пластик", "шт.", 3200],
+    ["Монтаж рамы инсталляции", "шт.", 4500],
+    ["Навеска подвесного унитаза и кнопки", "шт.", 3000],
+    ["Установка напольного унитаза", "шт.", 3000],
+    ["Монтаж скрытого смесителя / гиг. душа", "шт.", 3500],
+    ["Установка наружного смесителя", "шт.", 1500],
+    ["Установка ванны (акрил / сталь)", "шт.", 4500],
+    ["Установка чугунной ванны", "шт.", 6500],
+    ["Сборка и установка душевого уголка", "шт.", 7500],
+    ["Монтаж душевого трапа", "шт.", 3000],
+    ["Установка раковины с тумбой", "шт.", 3000],
+    ["Подключение стиральной / ПММ", "шт.", 1500],
+    ["Монтаж бойлера", "шт.", 3500],
+    ["Монтаж эл. полотенцесушителя", "шт.", 2000],
+    ["Замена радиатора (без сварки)", "шт.", 4000]
+  ]},
+  { cat: "11. Фасадные работы", items: [
+    ["Обрешётка фасада по дереву", "м²", 350],
+    ["Обрешётка фасада по бетону / кирпичу", "м²", 450],
+    ["Монтаж контробрешётки (вентзазор)", "м²", 200],
+    ["Утепление фасада минватой (50 мм)", "м²", 400],
+    ["Ветровлагозащитная мембрана", "м²", 150],
+    ["Монтаж винилового сайдинга", "м²", 550],
+    ["Монтаж металлического сайдинга", "м²", 650],
+    ["Монтаж имитации бруса", "м²", 750],
+    ["Монтаж планкена (скрытый крепёж)", "м²", 1000],
+    ["Монтаж фиброцементного сайдинга", "м²", 950],
+    ["Монтаж фасадных / цокольных панелей", "м²", 650],
+    ["Окраска / пропитка фасада (1 слой)", "м²", 250],
+    ["Монтаж углов фасада", "пог. м", 350],
+    ["Отделка проёма снаружи (откосы + наличники)", "проём", 2500],
+    ["Монтаж оконного или цокольного отлива", "пог. м", 350]
+  ]},
+  { cat: "12. Террасы и крыльцо", items: [
+    ["Монтаж винтовых свай под террасу", "шт.", 2700],
+    ["Укладка геотекстиля", "м²", 100],
+    ["Отсыпка песком до 10 см", "м²", 100],
+    ["Монтаж обвязки / ростверка", "пог. м", 450],
+    ["Монтаж лаг террасы", "м²", 350],
+    ["Установка регулируемых опор", "шт.", 250],
+    ["Террасная доска (открытый крепёж)", "м²", 1000, "deck_straight"],
+    ["Террасная доска (скрытый крепёж)", "м²", 1250, "deck_straight"],
+    ["Террасная доска ДПК", "м²", 1300, "deck_straight"],
+    ["Диагональная раскладка террасной доски", "м²", 1500, "deck_diag"],
+    ["Монтаж лобовой / торцевой доски", "пог. м", 500],
+    ["Устройство ступеней террасы / крыльца", "пог. м", 2000],
+    ["Монтаж ограждений и перил", "пог. м", 1200],
+    ["Шлифовка террасной доски (1 проход)", "м²", 250],
+    ["Покрытие террасы маслом (1 слой)", "м²", 200]
+  ]},
+  { cat: "13. Кровельные работы и леса", items: [
+    ["Нанесение праймера", "м²", 125],
+    ["Наплавление первого слоя", "м²", 400],
+    ["Наплавление второго слоя", "м²", 500],
+    ["Герметизация швов", "м²", 125],
+    ["Антисептирование пиломатериалов", "м³", 2250],
+    ["Монтаж мауэрлата", "пог. м", 550],
+    ["Стропильная система (простая)", "м²", 850, "roof_simple"],
+    ["Стропильная система (сложная / вальмовая)", "м²", 1200, "roof_complex"],
+    ["Монтаж конькового прогона / стоек", "пог. м", 450],
+    ["Усиление узлов крепежом и шпильками", "узел", 250],
+    ["Подшивка чернового потолка по стропилам", "м²", 200],
+    ["Пароизоляция с проклейкой стыков", "м²", 140],
+    ["Утепление кровли минватой (до 200 мм)", "м²", 400],
+    ["Перекрёстное утепление (50 мм)", "м²", 220],
+    ["Гидроветрозащита / мембрана", "м²", 130],
+    ["Контробрешётка (вентзазор)", "м²", 120],
+    ["Шаговая обрешётка под металлочерепицу", "м²", 220],
+    ["Укладка металлочерепицы (простая)", "м²", 550, "roof_simple"],
+    ["Укладка металлочерепицы (сложная)", "м²", 750, "roof_complex"],
+    ["Монтаж конька", "пог. м", 350],
+    ["Монтаж торцевой (ветровой) планки", "пог. м", 300],
+    ["Монтаж карнизной планки (капельника)", "пог. м", 250],
+    ["Монтаж нижней и верхней ендовы", "пог. м", 450],
+    ["Планка примыкания к стене", "пог. м", 450],
+    ["Обход дымохода / вентшахты", "шт.", 4000],
+    ["Кровельная проходка (вентиляция)", "шт.", 1800],
+    ["Монтаж снегозадержателей", "пог. м", 600],
+    ["Подшивка свеса софитом", "пог. м", 1200],
+    ["Монтаж водосточной системы", "пог. м", 600],
+    ["Установка кровельного аэратора", "шт.", 1500],
+    ["Монтаж мансардного окна", "шт.", 9000],
+    ["Сборка и разборка строительных лесов", "м²", 250]
+  ]},
+  { cat: "14. Демонтажные работы", items: [
+    ["Демонтаж штукатурки (рыхлая)", "м²", 200],
+    ["Демонтаж штукатурки", "м²", 300],
+    ["Демонтаж шпатлёвки (стены)", "м²", 300],
+    ["Демонтаж шпатлёвки (потолок)", "м²", 350],
+    ["Демонтаж старых обоев (стены)", "м²", 100],
+    ["Демонтаж старых обоев (потолок)", "м²", 150],
+    ["Демонтаж ГКЛ с каркасом (стены)", "м²", 250],
+    ["Демонтаж ГКЛ (перегородки)", "м²", 350],
+    ["Демонтаж ГКЛ (потолки)", "м²", 400],
+    ["Демонтаж ГКЛ (короба и арки)", "шт.", 1900],
+    ["Демонтаж плитки (стены)", "м²", 350],
+    ["Демонтаж плитки (полы)", "м²", 400],
+    ["Демонтаж плиточного клея", "м²", 300],
+    ["Демонтаж керамогранита", "м²", 1100],
+    ["Демонтаж линолеума (без клея)", "м²", 100],
+    ["Демонтаж линолеума (клей, мастика)", "м²", 210],
+    ["Демонтаж плинтуса (ПВХ)", "пог. м", 50],
+    ["Демонтаж плинтуса (дерево, МДФ)", "пог. м", 60],
+    ["Демонтаж плинтуса (керамика, плитка)", "пог. м", 80],
+    ["Демонтаж старой двери", "шт.", 1000],
+    ["Демонтаж перегородки (до 150 мм)", "м²", 500],
+    ["Демонтаж стены (150–300 мм)", "м²", 700],
+    ["Демонтаж старого ЭППС / пенопласта", "м²", 200],
+    ["Демонтаж / резка старого металлокаркаса", "м²", 500],
+    ["Демонтаж накладного щитка", "шт.", 800],
+    ["Демонтаж встроенного щита", "шт.", 1200],
+    ["Демонтаж старого унитаза", "шт.", 1000],
+    ["Демонтаж старой ванны", "шт.", 1800],
+    ["Демонтаж старых труб", "пог. м", 250],
+    ["Демонтаж старой обшивки фасада", "м²", 250],
+    ["Демонтаж террасного настила и лаг", "м²", 350],
+    ["Демонтаж старой кровли", "м²", 250],
+    ["Демонтаж металлочерепицы / профлиста", "м²", 250],
+    ["Демонтаж обрешётки и плёнок", "м²", 150],
+    ["Демонтаж старого утеплителя", "м²", 200],
+    ["Демонтаж стропильной системы", "м²", 350],
+    ["Демонтаж водосточной системы", "пог. м", 250]
+  ]},
+  { cat: "15. Земляные работы, мусор и подъём", items: [
+    ["Копка земли", "м³", 700],
+    ["Копка земли в сложных грунтах", "м³", 3200],
+    ["Фасовка мусора в мешки", "мешок", 120],
+    ["Вынос мусора (с лифтом)", "мешок", 100],
+    ["Подъём материалов (с лифтом)", "усл.", 1800]
+  ]},
+  { cat: "16. Вентиляция и кондиционирование", items: [
+    ["Прокладка пластиковых вентканалов", "пог. м", 450],
+    ["Прокладка гибкого воздуховода", "пог. м", 350],
+    ["Алмазное бурение (кирпич, газобетон)", "шт.", 2500],
+    ["Алмазное бурение (бетон, монолит)", "шт.", 3500],
+    ["Установка вытяжного вентилятора", "шт.", 1200],
+    ["Установка вентрешётки / анемостата", "шт.", 400],
+    ["Штробление под трассу кондиционера (кирпич)", "пог. м", 600],
+    ["Штробление под трассу кондиционера (бетон)", "пог. м", 1100],
+    ["Закладка фреоновой трассы (до 5 м)", "компл.", 7500],
+    ["Закладка фреоновой трассы (свыше 5 м)", "пог. м", 1200],
+    ["Отвод дренажа кондиционера в канализацию", "точка", 1500]
+  ]},
+  { cat: "17. Натяжные и реечные потолки", items: [
+    ["Натяжной потолок ПВХ", "м²", 550, "ceil_pvc"],
+    ["Тканевый натяжной потолок", "м²", 1100, "ceil_fabric"],
+    ["Реечный потолок (алюминий / кубообразный)", "м²", 1100],
+    ["Установка точечного светильника", "шт.", 450],
+    ["Установка люстры на натяжной потолок", "шт.", 1200],
+    ["Закладная под шкаф-купе / перегородку", "пог. м", 900],
+    ["Ниша под скрытый карниз", "пог. м", 1400],
+    ["Теневой / парящий профиль", "пог. м", 650],
+    ["Обход трубы в натяжном потолке", "шт.", 400],
+    ["Декоративная вставка по периметру", "пог. м", 120]
+  ]},
+  { cat: "18. Бетонные работы и фундаменты", items: [
+    ["Монтаж опалубки (лента / плита / отмостка)", "м²", 600, "lenta_step"],
+    ["Вязка арматурного каркаса", "пог. м", 650, "lenta_step"],
+    ["Армирование плиты / отмостки (1 слой)", "м²", 300],
+    ["Устройство бетонной отмостки (без ЭППС)", "м²", 1600],
+    ["Устройство бетонной площадки (до 150 мм)", "м²", 1500],
+    ["Устройство ленточного фундамента (пакет)", "м³", 5500, "lenta_pack"],
+    ["Приём бетона из миксера с вибрированием", "м³", 1800, "lenta_step"],
+    ["Демонтаж опалубки", "м²", 200, "lenta_step"]
+  ]}
+];
+
+const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+const rub = v => fmt.format(Math.round(v)) + ' ₽';
+
+const state = {
+  qty: {},
+  rules: { lenta: 'pack', metal: 'base', roof: 'simple', ceil: 'pvc', deck: 'straight' },
+  coef: 1.0,
+  search: '',
+  cat: 'all'
+};
+
+const lockScreen = document.getElementById('lock-screen');
+const appEl = document.getElementById('app');
+const bottomBar = document.getElementById('bottom-bar');
+
+function unlock() {
+  lockScreen.classList.add('hidden');
+  appEl.classList.remove('hidden');
+  bottomBar.classList.remove('hidden');
+  sessionStorage.setItem('tr_auth', '1');
+}
+if (sessionStorage.getItem('tr_auth') === '1') unlock();
+
+document.getElementById('pass-btn').addEventListener('click', () => {
+  const val = document.getElementById('pass-in').value.trim();
+  if (val === MASTER_PASS) {
+    document.getElementById('pass-err').textContent = '';
+    unlock();
+  } else {
+    document.getElementById('pass-err').textContent = 'Неверный пароль';
+  }
+});
+document.getElementById('pass-in').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('pass-btn').click();
+});
+document.getElementById('btn-lock').addEventListener('click', () => {
+  sessionStorage.removeItem('tr_auth');
+  location.reload();
+});
+
+const catSel = document.getElementById('cat-sel');
+DATA.forEach((c, idx) => {
+  const opt = document.createElement('option');
+  opt.value = String(idx);
+  opt.textContent = c.cat;
+  catSel.appendChild(opt);
+});
+
+function isBlocked(tag) {
+  if (!tag) return false;
+  if (tag === 'lenta_pack' && state.rules.lenta !== 'pack') return true;
+  if (tag === 'lenta_step' && state.rules.lenta !== 'steps') return true;
+  if (tag === 'metal_base' && state.rules.metal !== 'base') return true;
+  if (tag === 'metal_loft' && state.rules.metal !== 'loft') return true;
+  if (tag === 'roof_simple' && state.rules.roof !== 'simple') return true;
+  if (tag === 'roof_complex' && state.rules.roof !== 'complex') return true;
+  if (tag === 'ceil_pvc' && state.rules.ceil !== 'pvc') return true;
+  if (tag === 'ceil_fabric' && state.rules.ceil !== 'fabric') return true;
+  if (tag === 'deck_straight' && state.rules.deck !== 'straight') return true;
+  if (tag === 'deck_diag' && state.rules.deck !== 'diag') return true;
+  if (tag === 'sand_wall' && (state.qty['0_22'] || 0) > 0) return true;
+  if (tag === 'sand_slope' && (state.qty['0_26'] || 0) > 0) return true;
+  return false;
+}
+
+function render() {
+  const catalog = document.getElementById('catalog');
+  catalog.innerHTML = '';
+  const q = state.search.trim().toLowerCase();
+
+  DATA.forEach((c, cIdx) => {
+    if (state.cat !== 'all' && state.cat !== String(cIdx)) return;
+    const filtered = c.items.map((it, iIdx) => ({ it, id: `${cIdx}_${iIdx}` }))
+      .filter(x => !q || x.it[0].toLowerCase().includes(q));
+    if (!filtered.length) return;
+
+    const block = document.createElement('div');
+    block.className = 'cat-block';
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    head.innerHTML = `<span>${c.cat}</span><span class="cat-count">${filtered.length} поз.</span>`;
+    block.appendChild(head);
+
+    filtered.forEach(({ it, id }) => {
+      const [name, unit, price, tag] = it;
+      const blocked = isBlocked(tag);
+      const qty = blocked ? 0 : (state.qty[id] || 0);
+      const sum = qty * price * state.coef;
+
+      const row = document.createElement('div');
+      row.className = 'item-row' + (blocked ? ' blocked' : '');
+      row.innerHTML = `
+        <div class="item-name">${name}</div>
+        <div class="item-price">${rub(price)} / ${unit}</div>
+        <input class="qty-in" type="number" min="0" step="0.5" placeholder="0" value="${qty || ''}" data-id="${id}">
+        <div class="item-sum" data-sum="${id}">${qty > 0 ? rub(sum) : '—'}</div>
+      `;
+      block.appendChild(row);
     });
+    catalog.appendChild(block);
+  });
+  recalcTotals();
+}
 
-    function toggleService(element, name, price, unit) {
-        const listContainer = document.getElementById('selected-list');
-        
-        if (selectedServices.has(name)) {
-            selectedServices.delete(name);
-            element.classList.remove('selected');
-            const elToRemove = document.getElementById(`row-${name}`);
-            if(elToRemove) elToRemove.remove();
-        } else {
-            selectedServices.set(name, { price: price, unit: unit, qty: '' });
-            element.classList.add('selected');
+function recalcTotals() {
+  let total = 0;
+  let count = 0;
+  DATA.forEach((c, cIdx) => {
+    c.items.forEach((it, iIdx) => {
+      const id = `${cIdx}_${iIdx}`;
+      const [,, price, tag] = it;
+      if (isBlocked(tag)) return;
+      const qty = state.qty[id] || 0;
+      if (qty > 0) {
+        total += qty * price * state.coef;
+        count++;
+      }
+    });
+  });
+  document.getElementById('grand-total').textContent = rub(total);
+  document.getElementById('grand-sub').textContent = `Выбрано позиций: ${count} (коэф. ${state.coef.toFixed(2)}×)`;
+}
 
-            const row = document.createElement('div');
-            row.className = 'active-row';
-            row.id = `row-${name}`;
-            row.innerHTML = `
-                <div class="active-info">
-                    <div class="active-name">${name}</div>
-                    <div class="active-price">${price} руб. за ${unit}</div>
-                </div>
-                <input type="number" class="active-input" placeholder="Кол-во" min="0" oninput="updateQty('${name}', this.value)">
-                <span class="remove-btn" onclick="removeService('${name}')" title="Удалить">✕</span>
-            `;
-            listContainer.appendChild(row);
-        }
-        hideResults();
+document.getElementById('catalog').addEventListener('input', e => {
+  if (!e.target.classList.contains('qty-in')) return;
+  const id = e.target.dataset.id;
+  const val = parseFloat(e.target.value) || 0;
+  if (val > 0) state.qty[id] = val; else delete state.qty[id];
+
+  if (id === '0_22' || id === '0_26') {
+    render();
+    return;
+  }
+  const [cIdx, iIdx] = id.split('_').map(Number);
+  const price = DATA[cIdx].items[iIdx][2];
+  const sumEl = document.querySelector(`[data-sum="${id}"]`);
+  if (sumEl) sumEl.textContent = val > 0 ? rub(val * price * state.coef) : '—';
+  recalcTotals();
+});
+
+document.querySelectorAll('.seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    if (e.target.tagName !== 'BUTTON') return;
+    const rule = seg.dataset.rule;
+    state.rules[rule] = e.target.dataset.val;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === e.target));
+    render();
+  });
+});
+
+document.getElementById('search-in').addEventListener('input', e => { state.search = e.target.value; render(); });
+document.getElementById('cat-sel').addEventListener('change', e => { state.cat = e.target.value; render(); });
+document.getElementById('coef-in').addEventListener('input', e => {
+  state.coef = Math.max(0.5, parseFloat(e.target.value) || 1.0);
+  render();
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  state.qty = {};
+  state.coef = 1.0;
+  document.getElementById('coef-in').value = '1.0';
+  render();
+});
+
+document.getElementById('btn-copy').addEventListener('click', async () => {
+  const lines = ['СМЕТА НА РАБОТЫ — ТЕРРИТОРИЯ РЕМОНТА', ''];
+  let total = 0;
+  DATA.forEach((c, cIdx) => {
+    const catLines = [];
+    c.items.forEach((it, iIdx) => {
+      const id = `${cIdx}_${iIdx}`;
+      const [name, unit, price, tag] = it;
+      if (isBlocked(tag)) return;
+      const qty = state.qty[id] || 0;
+      if (qty > 0) {
+        const s = qty * price * state.coef;
+        total += s;
+        catLines.push(`• ${name}: ${qty} ${unit} × ${rub(price * state.coef)} = ${rub(s)}`);
+      }
+    });
+    if (catLines.length) {
+      lines.push(c.cat);
+      lines.push(...catLines, '');
     }
+  });
+  lines.push(`ИТОГО ПО СМЕТЕ: ${rub(total)}`);
+  const msg = document.getElementById('copy-msg');
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    msg.textContent = 'Скопировано!';
+  } catch {
+    msg.textContent = 'Не удалось скопировать';
+  }
+  setTimeout(() => { msg.textContent = ''; }, 2500);
+});
 
-    function updateQty(name, value) {
-        if (selectedServices.has(name)) {
-            selectedServices.get(name).qty = value;
-        }
-        hideResults();
-    }
-
-    function removeService(name) {
-        const items = document.querySelectorAll('.service-name');
-        items.forEach(el => {
-            if (el.innerText === name) {
-                toggleService(el.parentElement, name, 0, '');
-            }
-        });
-    }
-
-    function hideResults() {
-        document.getElementById('result').style.display = 'none';
-        document.getElementById('send-btn').style.display = 'none';
-    }
-
-    function calculateTotal() {
-        let total = 0;
-        let allFilled = true;
-
-        if (selectedServices.size === 0) {
-            alert('Пожалуйста, выберите хотя бы одну услугу.');
-            return;
-        }
-
-        selectedServices.forEach((data) => {
-            const qty = parseFloat(data.qty);
-            if (isNaN(qty) || qty < 0) {
-                allFilled = false;
-            } else {
-                total += data.price * qty;
-            }
-        });
-
-        const resultDiv = document.getElementById('result');
-        resultDiv.style.display = 'block';
-        resultDiv.innerText = 'Итоговая стоимость: ' + total.toLocaleString() + ' руб.';
-        
-        const sendBtn = document.getElementById('send-btn');
-        sendBtn.style.display = 'block';
-        sendBtn.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function copyEstimate() {
-        let text = "Здравствуйте! Рассчитал предварительную смету:\n\n";
-        let total = 0;
-        let hasItems = false;
-
-        selectedServices.forEach((data, name) => {
-            const qty = parseFloat(data.qty) || 0;
-            const cost = data.price * qty;
-            text += `• ${name}: ${qty} ${data.unit} × ${data.price} руб. = ${cost.toLocaleString()} руб.\n`;
-            total += cost;
-            hasItems = true;
-        });
-
-        if (!hasItems) {
-            alert('Список услуг пуст.');
-            return;
-        }
-
-        text += `\nИтоговая стоимость: ${total.toLocaleString()} руб.\n`;
-        text += "Жду обратной связи по заказу!";
-
-        navigator.clipboard.writeText(text).then(() => {
-            alert('Расчёт скопирован в буфер обмена! Теперь вы можете вставить его в сообщение группы ВК.');
-        }).catch(err => {
-            console.error('Ошибка копирования: ', err);
-            alert('Не удалось автоматически скопировать текст. Скопируйте его с экрана.');
-        });
-    }
+render();
 </script>
-
 </body>
 </html>
