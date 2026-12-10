@@ -28,6 +28,7 @@
     }
     .hidden { display: none !important; }
 
+    /* Экран пароля */
     .lock-wrap {
       min-height: 100vh;
       display: flex;
@@ -60,6 +61,7 @@
     }
     .lock-err { color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 
+    /* Основной интерфейс */
     .app { max-width: 920px; margin: 0 auto; padding: 16px 14px 110px; }
     .topbar {
       display: flex;
@@ -89,6 +91,7 @@
     }
     .btn-sm { padding: 6px 12px; font-size: 12px; }
 
+    /* Взаимоисключающие переключатели */
     .rules-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -128,6 +131,7 @@
     }
     .seg button.active { background: var(--accent); color: #111; }
 
+    /* Поиск и фильтр */
     .filters {
       display: flex;
       gap: 10px;
@@ -146,6 +150,7 @@
     .cat-sel { min-width: 210px; }
     .coef-in { width: 110px; }
 
+    /* Списки позиций */
     .cat-block {
       background: var(--card);
       border: 1px solid var(--border);
@@ -174,7 +179,57 @@
       border-top: 1px solid rgba(255,255,255,0.05);
       font-size: 13.5px;
     }
+    .item-row { cursor: pointer; transition: background 0.12s ease; }
+    .item-row:hover { background: rgba(255,255,255,0.03); }
+    .item-row.selected { background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--accent); }
     .item-row.blocked { opacity: 0.35; pointer-events: none; }
+
+    /* Блок выбранных услуг */
+    .selected-card {
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: var(--r);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .selected-head {
+      padding: 11px 14px;
+      background: rgba(245, 158, 11, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .selected-title { font-size: 14px; font-weight: 700; color: var(--accent); }
+    .selected-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 14px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 13.5px;
+    }
+    .rm-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rm-btn:hover { color: var(--danger); border-color: var(--danger); }
+    @media (max-width: 600px) {
+      .selected-row { grid-template-columns: 1fr auto auto; gap: 6px 8px; }
+      .selected-row .item-name { grid-column: 1 / -1; }
+    }
     .item-price { color: var(--accent); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .qty-in {
       width: 74px;
@@ -193,6 +248,7 @@
       .item-name { grid-column: 1 / -1; }
     }
 
+    /* Нижняя панель итога */
     .bottom-bar {
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -217,16 +273,18 @@
 </head>
 <body>
 
+  <!-- ЭКРАН ПАРОЛЯ -->
   <div id="lock-screen" class="lock-wrap">
     <div class="lock-box">
       <div class="lock-title">ТЕРРИТОРИЯ <span>РЕМОНТА</span></div>
       <div class="lock-sub">Личный калькулятор мастера. Введите пароль для входа:</div>
-      <input id="pass-in" class="lock-input" type="password" placeholder="введите пароль">
+      <input id="pass-in" class="lock-input" type="password" placeholder="Введите пароль">
       <div id="pass-err" class="lock-err"></div>
       <button type="button" id="pass-btn" class="btn" style="width:100%;">Войти</button>
     </div>
   </div>
 
+  <!-- ОСНОВНОЙ КАЛЬКУЛЯТОР -->
   <div id="app" class="app hidden">
     <div class="topbar">
       <div>
@@ -287,6 +345,14 @@
       <input id="coef-in" class="coef-in" type="number" step="0.05" min="0.5" max="3" value="1.0" title="Коэффициент (сложность/скидка)">
     </div>
 
+    <div id="selected-panel" class="selected-card hidden">
+      <div class="selected-head" id="selected-toggle">
+        <div class="selected-title" id="selected-title">Выбранные услуги (0)</div>
+        <span class="cat-count" id="selected-chevron">Свернуть</span>
+      </div>
+      <div id="selected-list"></div>
+    </div>
+
     <div id="catalog"></div>
   </div>
 
@@ -304,6 +370,7 @@
   </div>
 
 <script>
+// === ПАРОЛЬ (поменяйте '2026' на свой) ===
 const MASTER_PASS = 'K.Wwd.96.';
 
 const DATA = [
@@ -662,236 +729,4 @@ const DATA = [
     ["Прокладка пластиковых вентканалов", "пог. м", 450],
     ["Прокладка гибкого воздуховода", "пог. м", 350],
     ["Алмазное бурение (кирпич, газобетон)", "шт.", 2500],
-    ["Алмазное бурение (бетон, монолит)", "шт.", 3500],
-    ["Установка вытяжного вентилятора", "шт.", 1200],
-    ["Установка вентрешётки / анемостата", "шт.", 400],
-    ["Штробление под трассу кондиционера (кирпич)", "пог. м", 600],
-    ["Штробление под трассу кондиционера (бетон)", "пог. м", 1100],
-    ["Закладка фреоновой трассы (до 5 м)", "компл.", 7500],
-    ["Закладка фреоновой трассы (свыше 5 м)", "пог. м", 1200],
-    ["Отвод дренажа кондиционера в канализацию", "точка", 1500]
-  ]},
-  { cat: "17. Натяжные и реечные потолки", items: [
-    ["Натяжной потолок ПВХ", "м²", 550, "ceil_pvc"],
-    ["Тканевый натяжной потолок", "м²", 1100, "ceil_fabric"],
-    ["Реечный потолок (алюминий / кубообразный)", "м²", 1100],
-    ["Установка точечного светильника", "шт.", 450],
-    ["Установка люстры на натяжной потолок", "шт.", 1200],
-    ["Закладная под шкаф-купе / перегородку", "пог. м", 900],
-    ["Ниша под скрытый карниз", "пог. м", 1400],
-    ["Теневой / парящий профиль", "пог. м", 650],
-    ["Обход трубы в натяжном потолке", "шт.", 400],
-    ["Декоративная вставка по периметру", "пог. м", 120]
-  ]},
-  { cat: "18. Бетонные работы и фундаменты", items: [
-    ["Монтаж опалубки (лента / плита / отмостка)", "м²", 600, "lenta_step"],
-    ["Вязка арматурного каркаса", "пог. м", 650, "lenta_step"],
-    ["Армирование плиты / отмостки (1 слой)", "м²", 300],
-    ["Устройство бетонной отмостки (без ЭППС)", "м²", 1600],
-    ["Устройство бетонной площадки (до 150 мм)", "м²", 1500],
-    ["Устройство ленточного фундамента (пакет)", "м³", 5500, "lenta_pack"],
-    ["Приём бетона из миксера с вибрированием", "м³", 1800, "lenta_step"],
-    ["Демонтаж опалубки", "м²", 200, "lenta_step"]
-  ]}
-];
-
-const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
-const rub = v => fmt.format(Math.round(v)) + ' ₽';
-
-const state = {
-  qty: {},
-  rules: { lenta: 'pack', metal: 'base', roof: 'simple', ceil: 'pvc', deck: 'straight' },
-  coef: 1.0,
-  search: '',
-  cat: 'all'
-};
-
-const lockScreen = document.getElementById('lock-screen');
-const appEl = document.getElementById('app');
-const bottomBar = document.getElementById('bottom-bar');
-
-function unlock() {
-  lockScreen.classList.add('hidden');
-  appEl.classList.remove('hidden');
-  bottomBar.classList.remove('hidden');
-  sessionStorage.setItem('tr_auth', '1');
-}
-if (sessionStorage.getItem('tr_auth') === '1') unlock();
-
-document.getElementById('pass-btn').addEventListener('click', () => {
-  const val = document.getElementById('pass-in').value.trim();
-  if (val === MASTER_PASS) {
-    document.getElementById('pass-err').textContent = '';
-    unlock();
-  } else {
-    document.getElementById('pass-err').textContent = 'Неверный пароль';
-  }
-});
-document.getElementById('pass-in').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('pass-btn').click();
-});
-document.getElementById('btn-lock').addEventListener('click', () => {
-  sessionStorage.removeItem('tr_auth');
-  location.reload();
-});
-
-const catSel = document.getElementById('cat-sel');
-DATA.forEach((c, idx) => {
-  const opt = document.createElement('option');
-  opt.value = String(idx);
-  opt.textContent = c.cat;
-  catSel.appendChild(opt);
-});
-
-function isBlocked(tag) {
-  if (!tag) return false;
-  if (tag === 'lenta_pack' && state.rules.lenta !== 'pack') return true;
-  if (tag === 'lenta_step' && state.rules.lenta !== 'steps') return true;
-  if (tag === 'metal_base' && state.rules.metal !== 'base') return true;
-  if (tag === 'metal_loft' && state.rules.metal !== 'loft') return true;
-  if (tag === 'roof_simple' && state.rules.roof !== 'simple') return true;
-  if (tag === 'roof_complex' && state.rules.roof !== 'complex') return true;
-  if (tag === 'ceil_pvc' && state.rules.ceil !== 'pvc') return true;
-  if (tag === 'ceil_fabric' && state.rules.ceil !== 'fabric') return true;
-  if (tag === 'deck_straight' && state.rules.deck !== 'straight') return true;
-  if (tag === 'deck_diag' && state.rules.deck !== 'diag') return true;
-  if (tag === 'sand_wall' && (state.qty['0_22'] || 0) > 0) return true;
-  if (tag === 'sand_slope' && (state.qty['0_26'] || 0) > 0) return true;
-  return false;
-}
-
-function render() {
-  const catalog = document.getElementById('catalog');
-  catalog.innerHTML = '';
-  const q = state.search.trim().toLowerCase();
-
-  DATA.forEach((c, cIdx) => {
-    if (state.cat !== 'all' && state.cat !== String(cIdx)) return;
-    const filtered = c.items.map((it, iIdx) => ({ it, id: `${cIdx}_${iIdx}` }))
-      .filter(x => !q || x.it[0].toLowerCase().includes(q));
-    if (!filtered.length) return;
-
-    const block = document.createElement('div');
-    block.className = 'cat-block';
-    const head = document.createElement('div');
-    head.className = 'cat-head';
-    head.innerHTML = `<span>${c.cat}</span><span class="cat-count">${filtered.length} поз.</span>`;
-    block.appendChild(head);
-
-    filtered.forEach(({ it, id }) => {
-      const [name, unit, price, tag] = it;
-      const blocked = isBlocked(tag);
-      const qty = blocked ? 0 : (state.qty[id] || 0);
-      const sum = qty * price * state.coef;
-
-      const row = document.createElement('div');
-      row.className = 'item-row' + (blocked ? ' blocked' : '');
-      row.innerHTML = `
-        <div class="item-name">${name}</div>
-        <div class="item-price">${rub(price)} / ${unit}</div>
-        <input class="qty-in" type="number" min="0" step="0.5" placeholder="0" value="${qty || ''}" data-id="${id}">
-        <div class="item-sum" data-sum="${id}">${qty > 0 ? rub(sum) : '—'}</div>
-      `;
-      block.appendChild(row);
-    });
-    catalog.appendChild(block);
-  });
-  recalcTotals();
-}
-
-function recalcTotals() {
-  let total = 0;
-  let count = 0;
-  DATA.forEach((c, cIdx) => {
-    c.items.forEach((it, iIdx) => {
-      const id = `${cIdx}_${iIdx}`;
-      const [,, price, tag] = it;
-      if (isBlocked(tag)) return;
-      const qty = state.qty[id] || 0;
-      if (qty > 0) {
-        total += qty * price * state.coef;
-        count++;
-      }
-    });
-  });
-  document.getElementById('grand-total').textContent = rub(total);
-  document.getElementById('grand-sub').textContent = `Выбрано позиций: ${count} (коэф. ${state.coef.toFixed(2)}×)`;
-}
-
-document.getElementById('catalog').addEventListener('input', e => {
-  if (!e.target.classList.contains('qty-in')) return;
-  const id = e.target.dataset.id;
-  const val = parseFloat(e.target.value) || 0;
-  if (val > 0) state.qty[id] = val; else delete state.qty[id];
-
-  if (id === '0_22' || id === '0_26') {
-    render();
-    return;
-  }
-  const [cIdx, iIdx] = id.split('_').map(Number);
-  const price = DATA[cIdx].items[iIdx][2];
-  const sumEl = document.querySelector(`[data-sum="${id}"]`);
-  if (sumEl) sumEl.textContent = val > 0 ? rub(val * price * state.coef) : '—';
-  recalcTotals();
-});
-
-document.querySelectorAll('.seg').forEach(seg => {
-  seg.addEventListener('click', e => {
-    if (e.target.tagName !== 'BUTTON') return;
-    const rule = seg.dataset.rule;
-    state.rules[rule] = e.target.dataset.val;
-    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === e.target));
-    render();
-  });
-});
-
-document.getElementById('search-in').addEventListener('input', e => { state.search = e.target.value; render(); });
-document.getElementById('cat-sel').addEventListener('change', e => { state.cat = e.target.value; render(); });
-document.getElementById('coef-in').addEventListener('input', e => {
-  state.coef = Math.max(0.5, parseFloat(e.target.value) || 1.0);
-  render();
-});
-
-document.getElementById('btn-reset').addEventListener('click', () => {
-  state.qty = {};
-  state.coef = 1.0;
-  document.getElementById('coef-in').value = '1.0';
-  render();
-});
-
-document.getElementById('btn-copy').addEventListener('click', async () => {
-  const lines = ['СМЕТА НА РАБОТЫ — ТЕРРИТОРИЯ РЕМОНТА', ''];
-  let total = 0;
-  DATA.forEach((c, cIdx) => {
-    const catLines = [];
-    c.items.forEach((it, iIdx) => {
-      const id = `${cIdx}_${iIdx}`;
-      const [name, unit, price, tag] = it;
-      if (isBlocked(tag)) return;
-      const qty = state.qty[id] || 0;
-      if (qty > 0) {
-        const s = qty * price * state.coef;
-        total += s;
-        catLines.push(`• ${name}: ${qty} ${unit} × ${rub(price * state.coef)} = ${rub(s)}`);
-      }
-    });
-    if (catLines.length) {
-      lines.push(c.cat);
-      lines.push(...catLines, '');
-    }
-  });
-  lines.push(`ИТОГО ПО СМЕТЕ: ${rub(total)}`);
-  const msg = document.getElementById('copy-msg');
-  try {
-    await navigator.clipboard.writeText(lines.join('\n'));
-    msg.textContent = 'Скопировано!';
-  } catch {
-    msg.textContent = 'Не удалось скопировать';
-  }
-  setTimeout(() => { msg.textContent = ''; }, 2500);
-});
-
-render();
-</script>
-</body>
-</html>
+    ["Алмазное бурение (бетон, монолит
