@@ -371,7 +371,7 @@
 
 <script>
 // === ПАРОЛЬ (поменяйте '2026' на свой) ===
-const MASTER_PASS = 'K.Wwd.96.';
+const MASTER_PASS = '2026';
 
 const DATA = [
   { cat: "1. Штукатурные и малярные работы", items: [
@@ -729,4 +729,354 @@ const DATA = [
     ["Прокладка пластиковых вентканалов", "пог. м", 450],
     ["Прокладка гибкого воздуховода", "пог. м", 350],
     ["Алмазное бурение (кирпич, газобетон)", "шт.", 2500],
-    ["Алмазное бурение (бетон, монолит
+    ["Алмазное бурение (бетон, монолит)", "шт.", 3500],
+    ["Установка вытяжного вентилятора", "шт.", 1200],
+    ["Установка вентрешётки / анемостата", "шт.", 400],
+    ["Штробление под трассу кондиционера (кирпич)", "пог. м", 600],
+    ["Штробление под трассу кондиционера (бетон)", "пог. м", 1100],
+    ["Закладка фреоновой трассы (до 5 м)", "компл.", 7500],
+    ["Закладка фреоновой трассы (свыше 5 м)", "пог. м", 1200],
+    ["Отвод дренажа кондиционера в канализацию", "точка", 1500]
+  ]},
+  { cat: "17. Натяжные и реечные потолки", items: [
+    ["Натяжной потолок ПВХ", "м²", 550, "ceil_pvc"],
+    ["Тканевый натяжной потолок", "м²", 1100, "ceil_fabric"],
+    ["Реечный потолок (алюминий / кубообразный)", "м²", 1100],
+    ["Установка точечного светильника", "шт.", 450],
+    ["Установка люстры на натяжной потолок", "шт.", 1200],
+    ["Закладная под шкаф-купе / перегородку", "пог. м", 900],
+    ["Ниша под скрытый карниз", "пог. м", 1400],
+    ["Теневой / парящий профиль", "пог. м", 650],
+    ["Обход трубы в натяжном потолке", "шт.", 400],
+    ["Декоративная вставка по периметру", "пог. м", 120]
+  ]},
+  { cat: "18. Бетонные работы и фундаменты", items: [
+    ["Монтаж опалубки (лента / плита / отмостка)", "м²", 600, "lenta_step"],
+    ["Вязка арматурного каркаса", "пог. м", 650, "lenta_step"],
+    ["Армирование плиты / отмостки (1 слой)", "м²", 300],
+    ["Устройство бетонной отмостки (без ЭППС)", "м²", 1600],
+    ["Устройство бетонной площадки (до 150 мм)", "м²", 1500],
+    ["Устройство ленточного фундамента (пакет)", "м³", 5500, "lenta_pack"],
+    ["Приём бетона из миксера с вибрированием", "м³", 1800, "lenta_step"],
+    ["Демонтаж опалубки", "м²", 200, "lenta_step"]
+  ]}
+];
+
+const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+const rub = v => fmt.format(Math.round(v)) + ' ₽';
+
+const state = {
+  qty: {},
+  rules: { lenta: 'pack', metal: 'base', roof: 'simple', ceil: 'pvc', deck: 'straight' },
+  coef: 1.0,
+  search: '',
+  cat: 'all',
+  selectedCollapsed: false
+};
+
+// Авторизация
+const lockScreen = document.getElementById('lock-screen');
+const appEl = document.getElementById('app');
+const bottomBar = document.getElementById('bottom-bar');
+
+function unlock() {
+  lockScreen.classList.add('hidden');
+  appEl.classList.remove('hidden');
+  bottomBar.classList.remove('hidden');
+  sessionStorage.setItem('tr_auth', '1');
+}
+if (sessionStorage.getItem('tr_auth') === '1') unlock();
+
+document.getElementById('pass-btn').addEventListener('click', () => {
+  const val = document.getElementById('pass-in').value.trim();
+  if (val === MASTER_PASS) {
+    document.getElementById('pass-err').textContent = '';
+    unlock();
+  } else {
+    document.getElementById('pass-err').textContent = 'Неверный пароль';
+  }
+});
+document.getElementById('pass-in').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('pass-btn').click();
+});
+document.getElementById('btn-lock').addEventListener('click', () => {
+  sessionStorage.removeItem('tr_auth');
+  location.reload();
+});
+
+// Заполнение селекта категорий
+const catSel = document.getElementById('cat-sel');
+DATA.forEach((c, idx) => {
+  const opt = document.createElement('option');
+  opt.value = String(idx);
+  opt.textContent = c.cat;
+  catSel.appendChild(opt);
+});
+
+function isBlocked(tag) {
+  if (!tag) return false;
+  if (tag === 'lenta_pack' && state.rules.lenta !== 'pack') return true;
+  if (tag === 'lenta_step' && state.rules.lenta !== 'steps') return true;
+  if (tag === 'metal_base' && state.rules.metal !== 'base') return true;
+  if (tag === 'metal_loft' && state.rules.metal !== 'loft') return true;
+  if (tag === 'roof_simple' && state.rules.roof !== 'simple') return true;
+  if (tag === 'roof_complex' && state.rules.roof !== 'complex') return true;
+  if (tag === 'ceil_pvc' && state.rules.ceil !== 'pvc') return true;
+  if (tag === 'ceil_fabric' && state.rules.ceil !== 'fabric') return true;
+  if (tag === 'deck_straight' && state.rules.deck !== 'straight') return true;
+  if (tag === 'deck_diag' && state.rules.deck !== 'diag') return true;
+  if (tag === 'sand_wall' && (state.qty['0_22'] || 0) > 0) return true;
+  if (tag === 'sand_slope' && (state.qty['0_26'] || 0) > 0) return true;
+  return false;
+}
+
+function render() {
+  const catalog = document.getElementById('catalog');
+  catalog.innerHTML = '';
+  const q = state.search.trim().toLowerCase();
+
+  DATA.forEach((c, cIdx) => {
+    if (state.cat !== 'all' && state.cat !== String(cIdx)) return;
+    const filtered = c.items.map((it, iIdx) => ({ it, id: `${cIdx}_${iIdx}` }))
+      .filter(x => !q || x.it[0].toLowerCase().includes(q));
+    if (!filtered.length) return;
+
+    const block = document.createElement('div');
+    block.className = 'cat-block';
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    head.innerHTML = `<span>${c.cat}</span><span class="cat-count">${filtered.length} поз.</span>`;
+    block.appendChild(head);
+
+    filtered.forEach(({ it, id }) => {
+      const [name, unit, price, tag] = it;
+      const blocked = isBlocked(tag);
+      const qty = blocked ? 0 : (state.qty[id] || 0);
+      const sum = qty * price * state.coef;
+
+      const row = document.createElement('div');
+      row.className = 'item-row' + (qty > 0 ? ' selected' : '') + (blocked ? ' blocked' : '');
+      row.dataset.rowId = id;
+      row.innerHTML = `
+        <div class="item-name">${name}</div>
+        <div class="item-price">${rub(price)} / ${unit}</div>
+        <input class="qty-in" type="number" min="0" step="0.5" placeholder="0" value="${qty || ''}" data-id="${id}">
+        <div class="item-sum" data-sum="${id}">${qty > 0 ? rub(sum) : '—'}</div>
+      `;
+      block.appendChild(row);
+    });
+    catalog.appendChild(block);
+  });
+  renderSelected();
+  recalcTotals();
+}
+
+function renderSelected() {
+  const panel = document.getElementById('selected-panel');
+  const list = document.getElementById('selected-list');
+  const title = document.getElementById('selected-title');
+  const chevron = document.getElementById('selected-chevron');
+  const picked = [];
+
+  DATA.forEach((c, cIdx) => {
+    c.items.forEach((it, iIdx) => {
+      const id = `${cIdx}_${iIdx}`;
+      const [name, unit, price, tag] = it;
+      if (isBlocked(tag)) return;
+      const qty = state.qty[id] || 0;
+      if (qty > 0) picked.push({ id, name, unit, price, qty, cat: c.cat });
+    });
+  });
+
+  if (!picked.length) {
+    panel.classList.add('hidden');
+    list.innerHTML = '';
+    return;
+  }
+
+  panel.classList.remove('hidden');
+  title.textContent = `Выбранные услуги (${picked.length})`;
+  chevron.textContent = state.selectedCollapsed ? 'Развернуть' : 'Свернуть';
+  list.classList.toggle('hidden', state.selectedCollapsed);
+  list.innerHTML = '';
+
+  picked.forEach(item => {
+    const sum = item.qty * item.price * state.coef;
+    const row = document.createElement('div');
+    row.className = 'selected-row';
+    row.innerHTML = `
+      <div class="item-name">${item.name}</div>
+      <div class="item-price">${rub(item.price)} / ${item.unit}</div>
+      <input class="qty-in" type="number" min="0" step="0.5" value="${item.qty}" data-sel-id="${item.id}">
+      <div class="item-sum" data-sel-sum="${item.id}">${rub(sum)}</div>
+      <button type="button" class="rm-btn" title="Убрать" data-rm-id="${item.id}">✕</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function recalcTotals() {
+  let total = 0;
+  let count = 0;
+  DATA.forEach((c, cIdx) => {
+    c.items.forEach((it, iIdx) => {
+      const id = `${cIdx}_${iIdx}`;
+      const [,, price, tag] = it;
+      if (isBlocked(tag)) return;
+      const qty = state.qty[id] || 0;
+      if (qty > 0) {
+        total += qty * price * state.coef;
+        count++;
+      }
+    });
+  });
+  document.getElementById('grand-total').textContent = rub(total);
+  document.getElementById('grand-sub').textContent = `Выбрано позиций: ${count} (коэф. ${state.coef.toFixed(2)}×)`;
+}
+
+function updateRowVisual(id, val) {
+  const [cIdx, iIdx] = id.split('_').map(Number);
+  const price = DATA[cIdx].items[iIdx][2];
+  const sumEl = document.querySelector(`[data-sum="${id}"]`);
+  if (sumEl) sumEl.textContent = val > 0 ? rub(val * price * state.coef) : '—';
+  const rowEl = document.querySelector(`[data-row-id="${id}"]`);
+  if (rowEl) rowEl.classList.toggle('selected', val > 0);
+  const inp = document.querySelector(`.qty-in[data-id="${id}"]`);
+  if (inp && document.activeElement !== inp) inp.value = val > 0 ? val : '';
+}
+
+document.getElementById('catalog').addEventListener('input', e => {
+  if (!e.target.classList.contains('qty-in')) return;
+  const id = e.target.dataset.id;
+  const val = parseFloat(e.target.value) || 0;
+  if (val > 0) state.qty[id] = val; else delete state.qty[id];
+
+  if (id === '0_22' || id === '0_26') {
+    render();
+    return;
+  }
+  updateRowVisual(id, val);
+  renderSelected();
+  recalcTotals();
+});
+
+// Нажатие на строку услуги в каталоге: если не выбрана — выбирает (1), если выбрана — фокус на количество
+document.getElementById('catalog').addEventListener('click', e => {
+  if (e.target.classList.contains('qty-in')) return;
+  const row = e.target.closest('.item-row');
+  if (!row || row.classList.contains('blocked')) return;
+  const id = row.dataset.rowId;
+  if (!id) return;
+  const cur = state.qty[id] || 0;
+  if (cur === 0) {
+    state.qty[id] = 1;
+    if (id === '0_22' || id === '0_26') {
+      render();
+      return;
+    }
+    updateRowVisual(id, 1);
+    renderSelected();
+    recalcTotals();
+  } else {
+    const inp = row.querySelector('.qty-in');
+    if (inp) { inp.focus(); inp.select(); }
+  }
+});
+
+// События в блоке «Выбранные услуги»
+document.getElementById('selected-toggle').addEventListener('click', () => {
+  state.selectedCollapsed = !state.selectedCollapsed;
+  renderSelected();
+});
+
+document.getElementById('selected-list').addEventListener('input', e => {
+  const id = e.target.dataset.selId;
+  if (!id) return;
+  const val = parseFloat(e.target.value) || 0;
+  if (val > 0) state.qty[id] = val; else delete state.qty[id];
+  if (id === '0_22' || id === '0_26') {
+    render();
+    return;
+  }
+  updateRowVisual(id, val);
+  const [cIdx, iIdx] = id.split('_').map(Number);
+  const price = DATA[cIdx].items[iIdx][2];
+  const selSum = document.querySelector(`[data-sel-sum="${id}"]`);
+  if (selSum) selSum.textContent = val > 0 ? rub(val * price * state.coef) : '—';
+  if (val <= 0) renderSelected();
+  recalcTotals();
+});
+
+document.getElementById('selected-list').addEventListener('click', e => {
+  const id = e.target.dataset.rmId;
+  if (!id) return;
+  delete state.qty[id];
+  if (id === '0_22' || id === '0_26') {
+    render();
+    return;
+  }
+  updateRowVisual(id, 0);
+  renderSelected();
+  recalcTotals();
+});
+
+document.querySelectorAll('.seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    if (e.target.tagName !== 'BUTTON') return;
+    const rule = seg.dataset.rule;
+    state.rules[rule] = e.target.dataset.val;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === e.target));
+    render();
+  });
+});
+
+document.getElementById('search-in').addEventListener('input', e => { state.search = e.target.value; render(); });
+document.getElementById('cat-sel').addEventListener('change', e => { state.cat = e.target.value; render(); });
+document.getElementById('coef-in').addEventListener('input', e => {
+  state.coef = Math.max(0.5, parseFloat(e.target.value) || 1.0);
+  render();
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  state.qty = {};
+  state.coef = 1.0;
+  document.getElementById('coef-in').value = '1.0';
+  render();
+});
+
+document.getElementById('btn-copy').addEventListener('click', async () => {
+  const lines = ['СМЕТА НА РАБОТЫ — ТЕРРИТОРИЯ РЕМОНТА', ''];
+  let total = 0;
+  DATA.forEach((c, cIdx) => {
+    const catLines = [];
+    c.items.forEach((it, iIdx) => {
+      const id = `${cIdx}_${iIdx}`;
+      const [name, unit, price, tag] = it;
+      if (isBlocked(tag)) return;
+      const qty = state.qty[id] || 0;
+      if (qty > 0) {
+        const s = qty * price * state.coef;
+        total += s;
+        catLines.push(`• ${name}: ${qty} ${unit} × ${rub(price * state.coef)} = ${rub(s)}`);
+      }
+    });
+    if (catLines.length) {
+      lines.push(c.cat);
+      lines.push(...catLines, '');
+    }
+  });
+  lines.push(`ИТОГО ПО СМЕТЕ: ${rub(total)}`);
+  const msg = document.getElementById('copy-msg');
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    msg.textContent = 'Скопировано!';
+  } catch {
+    msg.textContent = 'Не удалось скопировать';
+  }
+  setTimeout(() => { msg.textContent = ''; }, 2500);
+});
+
+render();
+</script>
+</body>
+</html>
