@@ -1,380 +1,380 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Калькулятор мастера — Территория ремонта</title>
-  <style>
-    :root {
-      --bg: #121417;
-      --card: #1b1e23;
-      --card2: #242830;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #f59e0b;
-      --accent-h: #d97706;
-      --border: #2e333d;
-      --danger: #ef4444;
-      --ok: #10b981;
-      --r: 12px;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-    }
-    .hidden { display: none !important; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор мастера Территория ремонта</title>
+<style>
+:root {
+  --bg: #121417;
+  --card: #1b1e23;
+  --card2: #242830;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --accent: #f59e0b;
+  --accent-h: #d97706;
+  --border: #2e333d;
+  --danger: #ef4444;
+  --ok: #10b981;
+  --r: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+}
+.hidden { display: none !important; }
 
-    /* Экран пароля */
-    .lock-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .lock-box {
-      width: 100%;
-      max-width: 360px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      text-align: center;
-    }
-    .lock-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-    .lock-title span { color: var(--accent); }
-    .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
-    .lock-input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 16px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .lock-err { color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
+/* Экран пароля */
+.lock-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.lock-box {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+}
+.lock-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.lock-title span { color: var(--accent); }
+.lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.lock-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.lock-err { color: var(--danger); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 
-    /* Основной интерфейс */
-    .app { max-width: 920px; margin: 0 auto; padding: 16px 14px 110px; }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .brand { font-size: 19px; font-weight: 800; }
-    .brand span { color: var(--accent); }
-    .btn {
-      background: var(--accent);
-      color: #111;
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn:hover { background: var(--accent-h); }
-    .btn-ghost {
-      background: var(--card2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-sm { padding: 6px 12px; font-size: 12px; }
+/* Основной интерфейс */
+.app { max-width: 920px; margin: 0 auto; padding: 16px 14px 110px; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.brand { font-size: 19px; font-weight: 800; }
+.brand span { color: var(--accent); }
+.btn {
+  background: var(--accent);
+  color: #111;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn:hover { background: var(--accent-h); }
+.btn-ghost {
+  background: var(--card2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-sm { padding: 6px 12px; font-size: 12px; }
 
-    /* Взаимоисключающие переключатели */
-    .rules-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .rules-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
-    .rules-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 10px;
-    }
-    .rule-item {
-      background: var(--card2);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .rule-lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .seg {
-      display: flex;
-      background: var(--bg);
-      border-radius: 8px;
-      padding: 3px;
-      gap: 3px;
-    }
-    .seg button {
-      flex: 1;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .seg button.active { background: var(--accent); color: #111; }
+/* Взаимоисключающие переключатели */
+.rules-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.rules-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.rule-item {
+  background: var(--card2);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.rule-lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.seg {
+  display: flex;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg button.active { background: var(--accent); color: #111; }
 
-    /* Поиск и фильтр */
-    .filters {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .search-in, .cat-sel, .coef-in {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-    .search-in { flex: 1; min-width: 200px; }
-    .cat-sel { min-width: 210px; }
-    .coef-in { width: 110px; }
+/* Поиск и фильтр */
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.search-in, .cat-sel, .coef-in {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.search-in { flex: 1; min-width: 200px; }
+.cat-sel { min-width: 210px; }
+.coef-in { width: 110px; }
 
-    /* Списки позиций */
-    .cat-block {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      margin-bottom: 12px;
-      overflow: hidden;
-    }
-    .cat-head {
-      padding: 12px 14px;
-      font-size: 15px;
-      font-weight: 700;
-      background: var(--card2);
-      border-left: 4px solid var(--accent);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-    }
-    .cat-count { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .item-row {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto;
-      gap: 10px;
-      align-items: center;
-      padding: 9px 14px;
-      border-top: 1px solid rgba(255,255,255,0.05);
-      font-size: 13.5px;
-    }
-    .item-row { cursor: pointer; transition: background 0.12s ease; }
-    .item-row:hover { background: rgba(255,255,255,0.03); }
-    .item-row.selected { background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--accent); }
-    .item-row.blocked { opacity: 0.35; pointer-events: none; }
+/* Списки позиций */
+.cat-block {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.cat-head {
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--card2);
+  border-left: 4px solid var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.cat-count { font-size: 12px; color: var(--muted); font-weight: 500; }
+.item-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 14px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.item-row:hover { background: rgba(255,255,255,0.03); }
+.item-row.selected { background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--accent); }
+.item-row.blocked { opacity: 0.35; pointer-events: none; }
 
-    /* Блок выбранных услуг */
-    .selected-card {
-      background: var(--card);
-      border: 1px solid var(--accent);
-      border-radius: var(--r);
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-    .selected-head {
-      padding: 11px 14px;
-      background: rgba(245, 158, 11, 0.12);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-    .selected-title { font-size: 14px; font-weight: 700; color: var(--accent); }
-    .selected-row {
-      display: grid;
-      grid-template-columns: 1fr auto auto auto auto;
-      gap: 8px;
-      align-items: center;
-      padding: 9px 14px;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      font-size: 13.5px;
-    }
-    .rm-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 8px;
-      width: 28px;
-      height: 28px;
-      font-size: 14px;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .rm-btn:hover { color: var(--danger); border-color: var(--danger); }
-    @media (max-width: 600px) {
-      .selected-row { grid-template-columns: 1fr auto auto; gap: 6px 8px; }
-      .selected-row .item-name { grid-column: 1 / -1; }
-    }
-    .item-price { color: var(--accent); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .qty-in {
-      width: 74px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-    .item-sum { min-width: 82px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .item-row { grid-template-columns: 1fr auto; gap: 6px 10px; }
-      .item-name { grid-column: 1 / -1; }
-    }
+/* Блок выбранных услуг */
+.selected-card {
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.selected-head {
+  padding: 11px 14px;
+  background: rgba(245, 158, 11, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.selected-title { font-size: 14px; font-weight: 700; color: var(--accent); }
+.selected-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 14px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 13.5px;
+}
+.rm-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rm-btn:hover { color: var(--danger); border-color: var(--danger); }
+@media (max-width: 600px) {
+  .selected-row { grid-template-columns: 1fr auto auto; gap: 6px 8px; }
+  .selected-row .item-name { grid-column: 1/-1; }
+}
+.item-price { color: var(--accent); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.qty-in {
+  width: 74px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.item-sum { min-width: 82px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 600px) {
+  .item-row { grid-template-columns: 1fr auto; gap: 6px 10px; }
+  .item-name { grid-column: 1/-1; }
+}
 
-    /* Нижняя панель итога */
-    .bottom-bar {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(20, 22, 26, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
-      z-index: 20;
-    }
-    .bottom-inner {
-      max-width: 920px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .total-val { font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-    .total-sub { font-size: 12px; color: var(--muted); }
-  </style>
+/* Нижняя панель итога */
+.bottom-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: rgba(20, 22, 26, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  z-index: 20;
+}
+.bottom-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.total-val { font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.total-sub { font-size: 12px; color: var(--muted); }
+</style>
 </head>
 <body>
+<!-- ЭКРАН ПАРОЛЯ -->
+<div id="lock-screen" class="lock-wrap">
+  <div class="lock-box">
+    <div class="lock-title">ТЕРРИТОРИЯ <span>РЕМОНТА</span></div>
+    <div class="lock-sub">Личный калькулятор мастера. Введите пароль для входа:</div>
+    <input id="pass-in" class="lock-input" type="password" placeholder="Введите пароль">
+    <div id="pass-err" class="lock-err"></div>
+    <button type="button" id="pass-btn" class="btn" style="width: 100%;">Войти</button>
+  </div>
+</div>
 
-  <!-- ЭКРАН ПАРОЛЯ -->
-  <div id="lock-screen" class="lock-wrap">
-    <div class="lock-box">
-      <div class="lock-title">ТЕРРИТОРИЯ <span>РЕМОНТА</span></div>
-      <div class="lock-sub">Личный калькулятор мастера. Введите пароль для входа:</div>
-      <input id="pass-in" class="lock-input" type="password" placeholder="Введите пароль">
-      <div id="pass-err" class="lock-err"></div>
-      <button type="button" id="pass-btn" class="btn" style="width:100%;">Войти</button>
+<!-- ОСНОВНОЙ КАЛЬКУЛЯТОР -->
+<div id="app" class="app hidden">
+  <div class="topbar">
+    <div>
+      <div class="brand">ТЕРРИТОРИЯ <span>РЕМОНТА</span> Калькулятор мастера</div>
+    </div>
+    <div style="display: flex; gap:8px;">
+      <button type="button" id="btn-reset" class="btn btn-ghost btn-sm">Сбросить всё</button>
+      <button type="button" id="btn-lock" class="btn btn-ghost btn-sm">Заблокировать</button>
     </div>
   </div>
 
-  <!-- ОСНОВНОЙ КАЛЬКУЛЯТОР -->
-  <div id="app" class="app hidden">
-    <div class="topbar">
-      <div>
-        <div class="brand">ТЕРРИТОРИЯ <span>РЕМОНТА</span> · Калькулятор мастера</div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" id="btn-reset" class="btn btn-ghost btn-sm">Сбросить всё</button>
-        <button type="button" id="btn-lock" class="btn btn-ghost btn-sm">Заблокировать</button>
-      </div>
-    </div>
-
-    <div class="rules-card">
-      <div class="rules-title">Взаимоисключающие режимы (защита от двойного счёта)</div>
-      <div class="rules-grid">
-        <div class="rule-item">
-          <div class="rule-lbl">Ленточный фундамент</div>
-          <div class="seg" data-rule="lenta">
-            <button type="button" data-val="pack" class="active">Пакет (5 500 ₽/м³)</button>
-            <button type="button" data-val="steps">По этапам</button>
-          </div>
-        </div>
-        <div class="rule-item">
-          <div class="rule-lbl">Металлокаркас перегородки</div>
-          <div class="seg" data-rule="metal">
-            <button type="button" data-val="base" class="active">База (1 500 ₽)</button>
-            <button type="button" data-val="loft">Лофт (2 400 ₽)</button>
-          </div>
-        </div>
-        <div class="rule-item">
-          <div class="rule-lbl">Кровля (стропила и металл)</div>
-          <div class="seg" data-rule="roof">
-            <button type="button" data-val="simple" class="active">Простая</button>
-            <button type="button" data-val="complex">Сложная</button>
-          </div>
-        </div>
-        <div class="rule-item">
-          <div class="rule-lbl">Натяжной потолок</div>
-          <div class="seg" data-rule="ceil">
-            <button type="button" data-val="pvc" class="active">ПВХ (550 ₽)</button>
-            <button type="button" data-val="fabric">Ткань (1 100 ₽)</button>
-          </div>
-        </div>
-        <div class="rule-item">
-          <div class="rule-lbl">Террасная доска</div>
-          <div class="seg" data-rule="deck">
-            <button type="button" data-val="straight" class="active">Прямая</button>
-            <button type="button" data-val="diag">Диагональ (1 500 ₽)</button>
-          </div>
+  <div class="rules-card">
+    <div class="rules-title">Взаимоисключающие режимы (защита от двойного счёта)</div>
+    <div class="rules-grid">
+      <div class="rule-item">
+        <div class="rule-lbl">Ленточный фундамент</div>
+        <div class="seg" data-rule="lenta">
+          <button type="button" data-val="pack" class="active">Пакет (5 500 ₽/м³)</button>
+          <button type="button" data-val="steps">По этапам</button>
         </div>
       </div>
-    </div>
-
-    <div class="filters">
-      <input id="search-in" class="search-in" type="search" placeholder="Поиск по работам (например: пеноблок, розетки, плитка)...">
-      <select id="cat-sel" class="cat-sel">
-        <option value="all">Все 18 категорий</option>
-      </select>
-      <input id="coef-in" class="coef-in" type="number" step="0.05" min="0.5" max="3" value="1.0" title="Коэффициент (сложность/скидка)">
-    </div>
-
-    <div id="selected-panel" class="selected-card hidden">
-      <div class="selected-head" id="selected-toggle">
-        <div class="selected-title" id="selected-title">Выбранные услуги (0)</div>
-        <span class="cat-count" id="selected-chevron">Свернуть</span>
+      <div class="rule-item">
+        <div class="rule-lbl">Металлокаркас перегородки</div>
+        <div class="seg" data-rule="metal">
+          <button type="button" data-val="base" class="active">База (1 500 ₽)</button>
+          <button type="button" data-val="loft">Лофт (2 400 ₽)</button>
+        </div>
       </div>
-      <div id="selected-list"></div>
-    </div>
-
-    <div id="catalog"></div>
-  </div>
-
-  <div id="bottom-bar" class="bottom-bar hidden">
-    <div class="bottom-inner">
-      <div>
-        <div class="total-val" id="grand-total">0 ₽</div>
-        <div class="total-sub" id="grand-sub">Выбрано позиций: 0</div>
+      <div class="rule-item">
+        <div class="rule-lbl">Кровля (стропила и металл)</div>
+        <div class="seg" data-rule="roof">
+          <button type="button" data-val="simple" class="active">Простая</button>
+          <button type="button" data-val="complex">Сложная</button>
+        </div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <span id="copy-msg" style="font-size:12px; color:var(--ok);"></span>
-        <button type="button" id="btn-copy" class="btn">Скопировать смету</button>
+      <div class="rule-item">
+        <div class="rule-lbl">Натяжной потолок</div>
+        <div class="seg" data-rule="ceil">
+          <button type="button" data-val="pvc" class="active">ПВХ (550 ₽)</button>
+          <button type="button" data-val="fabric">Ткань (1 100 ₽)</button>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-lbl">Террасная доска</div>
+        <div class="seg" data-rule="deck">
+          <button type="button" data-val="straight" class="active">Прямая</button>
+          <button type="button" data-val="diag">Диагональ (1 500 ₽)</button>
+        </div>
       </div>
     </div>
   </div>
+
+  <div class="filters">
+    <input id="search-in" class="search-in" type="search" placeholder="Поиск по работам (например: арболит, карта мира, стяжка)...">
+    <select id="cat-sel" class="cat-sel">
+      <option value="all">Все 18 категорий</option>
+    </select>
+    <input id="coef-in" class="coef-in" type="number" step="0.05" min="0.5" max="3" value="1.0" title="Коэффициент (сложность/скидка)">
+  </div>
+
+  <div id="selected-panel" class="selected-card hidden">
+    <div class="selected-head" id="selected-toggle">
+      <div class="selected-title" id="selected-title">Выбранные услуги (0)</div>
+      <span class="cat-count" id="selected-chevron">Свернуть</span>
+    </div>
+    <div id="selected-list"></div>
+  </div>
+
+  <div id="catalog"></div>
+</div>
+
+<div id="bottom-bar" class="bottom-bar hidden">
+  <div class="bottom-inner">
+    <div>
+      <div class="total-val" id="grand-total">0 ₽</div>
+      <div class="total-sub" id="grand-sub">Выбрано позиций: 0</div>
+    </div>
+    <div style="display: flex; gap:8px; align-items:center;">
+      <span id="copy-msg" style="font-size:12px; color:var(--ok);"></span>
+      <button type="button" id="btn-copy" class="btn">Скопировать смету</button>
+    </div>
+  </div>
+</div>
 
 <script>
 // === ПАРОЛЬ (поменяйте '2026' на свой) ===
-const MASTER_PASS = 'K.Wwd.96.';
+const MASTER_PASS = '2026';
 
 const DATA = [
-  { cat: "1. Штукатурные и малярные работы", items: [
+  { cat: "1. Штукатурные и малярные работы (включая декоративку)", items: [
     ["Укрывка плёнкой и скотчем", "м²", 80],
     ["Грунтовка стен в один слой", "м²", 80],
     ["Грунтовка стен в два слоя", "м²", 150],
@@ -382,7 +382,8 @@ const DATA = [
     ["Грунтовка потолка в один слой", "м²", 90],
     ["Грунтовка потолка в два слоя", "м²", 160],
     ["Грунтовка потолка в три слоя", "м²", 220],
-    ["Грунтовка бетоноконтакт", "м²", 150],
+    ["Грунтовка бетоноконтакт (только гладкие слабовпитывающие основания)", "м²", 150],
+    ["Грунтование стен специальным кварцевым грунтом (под декоративку)", "м²", 150],
     ["Монтаж сетки штукатурной", "м²", 100],
     ["Монтаж сетки фасадной", "м²", 160],
     ["Монтаж сетки металлической", "м²", 200],
@@ -390,20 +391,27 @@ const DATA = [
     ["Установка штукатурных уголков", "пог. м", 120],
     ["Монтаж декоративного ПВХ-уголка", "пог. м", 120],
     ["Профиль примыкания к оконной раме", "пог. м", 200],
-    ["Штукатурка стен в один слой под шпатель", "м²", 400],
-    ["Штукатурка стен под маяки до 30 мм", "м²", 750],
-    ["Штукатурка откосов по маякам", "пог. м", 650],
-    ["Фактурная штукатурка", "м²", 1000],
+    ["Штукатурка стен гипсовая/цементная в один слой под шпатель", "м²", 400],
+    ["Штукатурка стен гипсовая/цементная под маяки до 30 мм", "м²", 750],
+    ["Штукатурка откосов по маякам (ширина до 35–40 см)", "пог. м", 650],
+    ["Тонкослойная декоративная штукатурка / краска (мокрый шёлк, замша, велюр, песок)", "м²", 1100],
+    ["Фактурная штукатурка в 2 слоя («карта мира», травертин, арт-бетон: база + рисунок, без грунта и финиша)", "м²", 1250],
+    ["Классическая венецианская штукатурка (2–3 слоя, матовая или глянцевая)", "м²", 2500],
+    ["Сложная многослойная венецианская штукатурка (художественный мрамор, 4+ слоёв, зеркальная полировка)", "м²", 4500],
+    ["Микроцемент / микробетон (многослойная система с армированием и лаком)", "м²", 3200],
+    ["Нанесение защитного воска / лака / лессирующего состава (1 слой)", "м²", 300],
+    ["Декоративная штукатурка на откосы / узкие простенки / короба (ширина до 40 см)", "пог. м", 1000],
+    ["Изготовление выкраса / образца на планшете (при отказе от заказа; при заказе — бесплатно)", "шт.", 1500],
     ["Стеклохолст (паутинка)", "м²", 350],
-    ["Шпатлёвка стен без шлифования (1 слой)", "м²", 450],
-    ["Шпатлёвка стен под обои (2 слоя)", "м²", 800],
-    ["Шпатлёвка под покраску с шлифованием (2–3 слоя)", "м²", 1200, "paint_putty"],
-    ["Шпатлёвка потолков без шлифования (1 слой)", "м²", 500],
-    ["Шпатлёвка потолка без шлифования (2 слоя)", "м²", 900],
+    ["Шпатлёвка стен без шлифования в один слой", "м²", 450],
+    ["Шпатлёвка стен под обои в два слоя без шлифования (грунтовка не входит)", "м²", 800],
+    ["Шпатлёвка под покраску с шлифованием 2–3 слоя (грунтовка не входит)", "м²", 1200, "paint_putty"],
+    ["Шпатлёвка потолков без шлифования в один слой", "м²", 500],
+    ["Шпатлёвка потолка без шлифования в два слоя", "м²", 900],
     ["Шпатлёвка откосов без шлифования", "пог. м", 700],
     ["Шпатлёвка откосов под покраску с шлифованием", "пог. м", 950, "paint_slope_putty"],
-    ["Ошкуривание / шлифовка стен (не плюсовать к покраске)", "м²", 150, "sand_wall"],
-    ["Ошкуривание / шлифовка откосов (не плюсовать к покраске)", "пог. м", 150, "sand_slope"],
+    ["Ошкуривание / шлифовка (не плюсовать к шпатлёвке под покраску)", "м²", 150, "sand_wall"],
+    ["Ошкуривание / шлифовка откосов (не плюсовать к шпатлёвке под покраску)", "пог. м", 150, "sand_slope"],
     ["Оклейка обоев (флизелин, винил)", "м²", 300],
     ["Окраска стен в один слой", "м²", 250],
     ["Окраска стен в два слоя", "м²", 500],
@@ -413,25 +421,33 @@ const DATA = [
     ["Герметизация примыканий акрилом", "пог. м", 120]
   ]},
   { cat: "2. Гипсокартон (ГКЛ), каркасы и OSB", items: [
-    ["Монтаж металлокаркаса (стены)", "м²", 400],
-    ["Монтаж металлокаркаса (потолок)", "м²", 600],
-    ["Монтаж деревянного каркаса", "м²", 700],
-    ["Монтаж откосов, ниш, коробов", "пог. м", 600],
-    ["Монтаж сложных элементов и инсталляций", "м²", 1300],
-    ["Укладка звукотеплоизоляции в каркас", "м²", 200],
-    ["Обшивка каркаса ГКЛ (стены, 1-й слой)", "м²", 400],
-    ["Обшивка каркаса ГКЛ (стены, 2-й слой)", "м²", 250],
-    ["Обшивка каркаса ГКЛ (потолок, 1-й слой)", "м²", 450],
-    ["Обшивка каркаса ГКЛ (потолок, 2-й слой)", "м²", 300],
-    ["Армирование швов", "пог. м", 200],
-    ["Отверстие в потолке ГКЛ", "шт.", 200],
-    ["Установка ревизионного люка (пластик/металл)", "шт.", 600],
-    ["Люк скрытого монтажа в ГКЛ под покраску", "шт.", 1500],
-    ["Люк скрытого монтажа под плитку", "шт.", 3500],
-    ["Арка из ГКЛ под обои под ключ", "шт.", 7000],
-    ["Арка из ГКЛ под покраску под ключ", "шт.", 10000],
-    ["Обшивка OSB плитой (стены)", "м²", 400],
-    ["Обшивка OSB плитой (потолок)", "м²", 450]
+    ["Монтаж металлокаркаса (облицовка стен / фальшстена, 1 сторона)", "м²", 500],
+    ["Монтаж металлокаркаса (перегородка, 2 стороны)", "м²", 600],
+    ["Монтаж деревянного каркаса (строганый брус с выравниванием)", "м²", 650],
+    ["Укладка звуко- и теплоизоляции в каркас", "м²", 200],
+    ["Обшивка каркаса ГКЛ (стены, 1-й слой, за 1 сторону)", "м²", 450],
+    ["Обшивка каркаса ГКЛ (стены, 2-й слой, за 1 сторону)", "м²", 300],
+    ["Обшивка OSB / фанерой (стены, за 1 сторону)", "м²", 450],
+    ["Монтаж металлокаркаса (потолок, 1 уровень)", "м²", 700],
+    ["Монтаж металлокаркаса (потолок, 2 уровня / сложный)", "м²", 1000],
+    ["Обшивка каркаса ГКЛ (потолок, 1-й слой)", "м²", 550],
+    ["Обшивка каркаса ГКЛ (потолок, 2-й слой)", "м²", 350],
+    ["Обшивка OSB / фанерой (потолок)", "м²", 550],
+    ["Монтаж прямых коробов, узких ниш и откосов (ширина до 40 см)", "пог. м", 800],
+    ["Монтаж широких коробов, антресолей и ниш (ширина от 40 до 80 см)", "пог. м", 1100],
+    ["Усиление каркаса закладными (брус, фанера, профиль UA под мебель/ТВ/двери)", "пог. м", 500],
+    ["Формирование дверного проёма в перегородке (с усилением)", "шт.", 2000],
+    ["Зашивка инсталляции подвесного унитаза (короб под ключ без плитки)", "шт.", 3500],
+    ["Арка из ГКЛ черновая (монтаж каркаса + гибка и обшивка ГКЛ, без малярки)", "шт.", 5500],
+    ["Арка из ГКЛ «под обои» (с армированием, уголками и шпатлёвкой)", "шт.", 8500],
+    ["Арка из ГКЛ «под покраску / декоративную штукатурку» (полная подготовка)", "шт.", 12000],
+    ["Армирование и заделка швов ГКЛ (лента + шпатлёвка шва)", "пог. м", 220],
+    ["Монтаж защитного малярного уголка на внешние углы", "пог. м", 220],
+    ["Грунтовка поверхности / торцов листов", "м²", 80],
+    ["Вырез отверстий под подрозетники / точечные светильники", "шт.", 250],
+    ["Установка ревизионного люка (пластик / металл)", "шт.", 800],
+    ["Монтаж люка скрытого монтажа под покраску", "шт.", 2200],
+    ["Монтаж люка скрытого монтажа под плитку (без облицовки плиткой)", "шт.", 4000]
   ]},
   { cat: "3. Плиточные работы и панели ПВХ", items: [
     ["Гидроизоляция пола", "м²", 350],
@@ -450,6 +466,8 @@ const DATA = [
     ["Грунтовка полов (1-й слой)", "м²", 50],
     ["Грунтовка полов в два слоя", "м²", 90],
     ["Грунтовка бетоноконтакт (полы)", "м²", 110],
+    ["Локальный ремонт трещин и выбоин в основании пола (расшивка, грунтовка, ремсостав)", "пог. м", 250],
+    ["Локальный ремонт выбоин в основании пола (за место)", "место", 300],
     ["Укладка плёнок, гидро-/пароизоляция", "м²", 200],
     ["Укладка ППС / Шуманет / термозвукоизол", "м²", 200],
     ["Армирование полов металлической сеткой", "м²", 100],
@@ -477,6 +495,7 @@ const DATA = [
     ["Вырез под трубы и обход коробок", "шт.", 300],
     ["Монтаж плинтуса (пластик)", "пог. м", 200],
     ["Монтаж плинтуса (МДФ)", "пог. м", 300],
+    ["Монтаж деревянного плинтуса (с запилом углов под 45°)", "пог. м", 350],
     ["Монтаж плинтуса (дюрополимер, полиуретан)", "пог. м", 400],
     ["Покраска + склейка стыков + шпатлёвка плинтуса", "пог. м", 450],
     ["Монтаж плинтуса алюминиевый", "пог. м", 500],
@@ -496,15 +515,15 @@ const DATA = [
     ["Врезка скрытых петель", "шт.", 700],
     ["Регулировка и доборка фурнитуры", "шт.", 600]
   ]},
-  { cat: "6. Кладка (кирпич, пеноблок, газобетон)", items: [
+  { cat: "6. Кладка (кирпич, пеноблок, газобетон, арболит)", items: [
     ["Кладка перегородки в 1/2 кирпича", "м²", 1250],
     ["Кладка стены в 1 кирпич", "м²", 2400],
     ["Кладка массивных стен из кирпича", "м³", 3500],
     ["Лицевая кладка кирпича (под расшивку)", "м²", 1800],
-    ["Кладка перегородки из пеноблока (75–100 мм)", "м²", 900],
-    ["Кладка перегородки из пеноблока (150–200 мм)", "м²", 1200],
+    ["Кладка перегородки из пеноблока / газобетона / арболита (75–100 мм)", "м²", 900],
+    ["Кладка перегородки из пеноблока / газобетона / арболита (150–200 мм)", "м²", 1200],
     ["Укладка газобетона на клей-пену", "м²", 850],
-    ["Кладка несущих / наружных стен (пеноблок)", "м³", 3500],
+    ["Кладка несущих / наружных стен (пеноблок / газобетон / арболит)", "м³", 3500],
     ["Первый ряд газобетона на ЦПР с ГИ", "пог. м", 350],
     ["Шлифовка рядов газобетона", "м²", 80],
     ["Армирование кладки", "пог. м", 150],
@@ -689,10 +708,11 @@ const DATA = [
     ["Демонтаж обоев со стен (1 слой)", "м²", 100],
     ["Демонтаж обоев со стен (2 слоя)", "м²", 150],
     ["Демонтаж обоев со стен (3 слоя)", "м²", 200],
-    ["Демонтаж сложных/плотных обоев (виниловые, флизелиновые, моющиеся, под покраску)", "м²", 220],
+    ["Демонтаж сложных/плотных обоев (винил, флизелин, моющиеся, под покраску)", "м²", 220],
     ["Демонтаж обоев с потолка (1 слой)", "м²", 140],
     ["Демонтаж обоев с потолка (2–3 слоя)", "м²", 220],
     ["Размывка и удаление остатков клея со стен", "м²", 70],
+    ["Размывка и удаление остатков побелки / клея с потолка", "м²", 120],
     ["Демонтаж ГКЛ с каркасом (стены)", "м²", 250],
     ["Демонтаж ГКЛ (перегородки)", "м²", 350],
     ["Демонтаж ГКЛ (потолки)", "м²", 400],
@@ -701,18 +721,39 @@ const DATA = [
     ["Демонтаж плитки (полы)", "м²", 400],
     ["Демонтаж плиточного клея", "м²", 300],
     ["Демонтаж керамогранита", "м²", 1100],
+    ["Демонтаж сухой стяжки (Кнауф-суперпол + керамзит, до 10 см)", "м²", 350],
+    ["Демонтаж сухой стяжки (свыше 10 см)", "м²", 450],
+    ["Демонтаж полусухой стяжки (до 7 см)", "м²", 450],
+    ["Демонтаж стяжки ЦПС (до 7 см)", "м²", 600],
+    ["Демонтаж бетонной / армированной стяжки (до 7 см)", "м²", 850],
+    ["Резка арматуры (диаметр до 14 мм)", "рез", 100],
+    ["Резка деформационных / технологических швов в стяжке", "пог. м", 250],
     ["Демонтаж линолеума (без клея)", "м²", 100],
     ["Демонтаж линолеума (клей, мастика)", "м²", 210],
+    ["Демонтаж ламината", "м²", 150],
+    ["Демонтаж паркетной доски (замковой)", "м²", 200],
+    ["Демонтаж паркетной доски (на клею)", "м²", 300],
+    ["Демонтаж фанеры (на саморезах)", "м²", 200],
+    ["Демонтаж фанеры (на клею)", "м²", 300],
     ["Демонтаж плинтуса (ПВХ)", "пог. м", 50],
     ["Демонтаж плинтуса (дерево, МДФ)", "пог. м", 60],
     ["Демонтаж плинтуса (керамика, плитка)", "пог. м", 80],
     ["Демонтаж старой двери", "шт.", 1000],
+    ["Демонтаж оконных / дверных откосов", "пог. м", 200],
+    ["Демонтаж подоконника (ПВХ / дерево)", "пог. м", 400],
+    ["Демонтаж подоконника (бетон)", "пог. м", 800],
     ["Демонтаж перегородки (до 150 мм)", "м²", 500],
     ["Демонтаж стены (150–300 мм)", "м²", 700],
     ["Демонтаж старого ЭППС / пенопласта", "м²", 200],
     ["Демонтаж / резка старого металлокаркаса", "м²", 500],
+    ["Демонтаж наружной электропроводки", "пог. м", 50],
+    ["Демонтаж скрытой электропроводки (из штроб)", "пог. м", 100],
+    ["Демонтаж розеток, выключателей, накладных светильников", "шт.", 100],
+    ["Демонтаж люстры", "шт.", 300],
     ["Демонтаж накладного щитка", "шт.", 800],
     ["Демонтаж встроенного щита", "шт.", 1200],
+    ["Демонтаж радиатора отопления (без слива стояка)", "шт.", 1000],
+    ["Демонтаж полотенцесушителя (без отключения стояка)", "шт.", 1200],
     ["Демонтаж старого унитаза", "шт.", 1000],
     ["Демонтаж старой ванны", "шт.", 1800],
     ["Демонтаж старых труб", "пог. м", 250],
@@ -726,29 +767,34 @@ const DATA = [
     ["Демонтаж водосточной системы", "пог. м", 250]
   ]},
   { cat: "15. Земляные работы, мусор и подъём", items: [
-    ["Копка земли в мягких грунтах — песок, супесь, чернозём. Глубина до полутора метров, без корней и камней, с отвалом вдоль траншеи или ямы", "м³", 700],
-    ["Копка земли в сложных грунтах — глина, плотный суглинок, корни, камни, строительный мусор. Глубина свыше полутора метров или стеснённые условия, с отвалом рядом", "м³", 3200],
-    ["Фасовка мусора в мешки", "мешок", 120],
-    ["Вынос мусора (с лифтом)", "мешок", 100],
-    ["Подъём материалов (с лифтом)", "усл.", 1800]
+    ["Копка земли (мягкий грунт, до 1,5 м)", "м³", 700],
+    ["Копка земли (сложный грунт / глина / корни)", "м³", 3200],
+    ["Фасовка мусора в мешки (25–30 кг)", "мешок", 120],
+    ["Вынос строительного мусора (с лифтом)", "мешок", 100],
+    ["Вынос строительного мусора без лифта (спуск по лестнице)", "меш./этаж", 40],
+    ["Подъём материалов (с лифтом)", "рейс", 1800],
+    ["Подъём стройматериалов без лифта (мешки 25–30 кг)", "меш./этаж", 50],
+    ["Подъём листовых материалов без лифта (ГКЛ, фанера, профиль 3 м)", "лист/этаж", 100],
+    ["Погрузка строительного мусора в машину / пухто (пронос до 20 м)", "мешок", 60],
+    ["Работа грузчика (погрузка мусора, мин. 2 часа)", "час", 1200]
   ]},
   { cat: "16. Вентиляция и кондиционирование", items: [
     ["Прокладка пластиковых вентканалов", "пог. м", 450],
     ["Прокладка гибкого воздуховода", "пог. м", 350],
-    ["Алмазное бурение (кирпич, газобетон)", "шт.", 2500],
-    ["Алмазное бурение (бетон, монолит)", "шт.", 3500],
+    ["Алмазное бурение (кирпич, газобетон, Ø 100–132 мм)", "шт.", 2500],
+    ["Алмазное бурение (бетон, монолит, Ø 100–132 мм)", "шт.", 3500],
     ["Установка вытяжного вентилятора", "шт.", 1200],
     ["Установка вентрешётки / анемостата", "шт.", 400],
-    ["Штробление под трассу кондиционера (кирпич)", "пог. м", 600],
-    ["Штробление под трассу кондиционера (бетон)", "пог. м", 1100],
-    ["Закладка фреоновой трассы (до 5 м)", "компл.", 7500],
+    ["Штробление под трассу кондиционера (кирпич, газобетон)", "пог. м", 600],
+    ["Штробление под трассу кондиционера (бетон, монолит, панель)", "пог. м", 1100],
+    ["Закладка фреоновой трассы (до 5 м, 1-й этап)", "компл.", 7500],
     ["Закладка фреоновой трассы (свыше 5 м)", "пог. м", 1200],
     ["Отвод дренажа кондиционера в канализацию", "точка", 1500]
   ]},
   { cat: "17. Натяжные и реечные потолки", items: [
-    ["Натяжной потолок ПВХ", "м²", 550, "ceil_pvc"],
-    ["Тканевый натяжной потолок", "м²", 1100, "ceil_fabric"],
-    ["Реечный потолок (алюминий / кубообразный)", "м²", 1100],
+    ["Монтаж натяжного потолка ПВХ", "м²", 550, "ceil_pvc"],
+    ["Монтаж тканевого натяжного потолка", "м²", 1100, "ceil_fabric"],
+    ["Монтаж реечного потолка", "м²", 1100],
     ["Установка точечного светильника", "шт.", 450],
     ["Установка люстры на натяжной потолок", "шт.", 1200],
     ["Закладная под шкаф-купе / перегородку", "пог. м", 900],
@@ -760,67 +806,348 @@ const DATA = [
   { cat: "18. Бетонные работы и фундаменты", items: [
     ["Монтаж опалубки (лента / плита / отмостка)", "м²", 600, "lenta_step"],
     ["Вязка арматурного каркаса", "пог. м", 650, "lenta_step"],
-    ["Армирование плиты / отмостки (1 слой)", "м²", 300],
+    ["Армирование плиты / отмостки сеткой в 1 слой", "м²", 300],
     ["Устройство бетонной отмостки (без ЭППС)", "м²", 1600],
     ["Устройство бетонной площадки (до 150 мм)", "м²", 1500],
     ["Устройство ленточного фундамента (пакет)", "м³", 5500, "lenta_pack"],
     ["Приём бетона из миксера с вибрированием", "м³", 1800, "lenta_step"],
-    ["Демонтаж опалубки", "м²", 200, "lenta_step"]
+    ["Демонтаж опалубки", "м²", 200]
   ]}
 ];
 
-const fmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
-const rub = v => fmt.format(Math.round(v)) + ' ₽';
-
-const state = {
-  qty: {},
-  rules: { lenta: 'pack', metal: 'base', roof: 'simple', ceil: 'pvc', deck: 'straight' },
-  coef: 1.0,
-  search: '',
-  cat: 'all',
-  selectedCollapsed: false
+const RULES = {
+  lenta: "pack",
+  metal: "base",
+  roof: "simple",
+  ceil: "pvc",
+  deck: "straight"
 };
 
-// Авторизация
-const lockScreen = document.getElementById('lock-screen');
-const appEl = document.getElementById('app');
-const bottomBar = document.getElementById('bottom-bar');
+let qtyMap = {};
+let selectedCollapsed = false;
 
-function unlock() {
-  lockScreen.classList.add('hidden');
-  appEl.classList.remove('hidden');
-  bottomBar.classList.remove('hidden');
-  sessionStorage.setItem('tr_auth', '1');
-}
-if (sessionStorage.getItem('tr_auth') === '1') unlock();
+const lockScreen = document.getElementById("lock-screen");
+const appEl = document.getElementById("app");
+const bottomBar = document.getElementById("bottom-bar");
+const passIn = document.getElementById("pass-in");
+const passErr = document.getElementById("pass-err");
+const passBtn = document.getElementById("pass-btn");
+const catSel = document.getElementById("cat-sel");
+const searchIn = document.getElementById("search-in");
+const coefIn = document.getElementById("coef-in");
+const catalogEl = document.getElementById("catalog");
+const selectedPanel = document.getElementById("selected-panel");
+const selectedList = document.getElementById("selected-list");
+const selectedTitle = document.getElementById("selected-title");
+const selectedChevron = document.getElementById("selected-chevron");
+const grandTotalEl = document.getElementById("grand-total");
+const grandSubEl = document.getElementById("grand-sub");
+const copyMsgEl = document.getElementById("copy-msg");
 
-document.getElementById('pass-btn').addEventListener('click', () => {
-  const val = document.getElementById('pass-in').value.trim();
-  if (val === MASTER_PASS) {
-    document.getElementById('pass-err').textContent = '';
-    unlock();
+function checkPass() {
+  if (passIn.value === MASTER_PASS) {
+    passErr.textContent = "";
+    lockScreen.classList.add("hidden");
+    appEl.classList.remove("hidden");
+    bottomBar.classList.remove("hidden");
+    try { localStorage.setItem("tr_unlocked", "1"); } catch (e) {}
   } else {
-    document.getElementById('pass-err').textContent = 'Неверный пароль';
+    passErr.textContent = "Неверный пароль";
   }
-});
-document.getElementById('pass-in').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('pass-btn').click();
-});
-document.getElementById('btn-lock').addEventListener('click', () => {
-  sessionStorage.removeItem('tr_auth');
-  location.reload();
+}
+
+passBtn.addEventListener("click", checkPass);
+passIn.addEventListener("keydown", e => { if (e.key === "Enter") checkPass(); });
+
+document.getElementById("btn-lock").addEventListener("click", () => {
+  try { localStorage.removeItem("tr_unlocked"); } catch (e) {}
+  passIn.value = "";
+  appEl.classList.add("hidden");
+  bottomBar.classList.add("hidden");
+  lockScreen.classList.remove("hidden");
 });
 
-// Заполнение селекта категорий
-const catSel = document.getElementById('cat-sel');
-DATA.forEach((c, idx) => {
-  const opt = document.createElement('option');
-  opt.value = String(idx);
-  opt.textContent = c.cat;
-  catSel.appendChild(opt);
+document.getElementById("btn-reset").addEventListener("click", () => {
+  qtyMap = {};
+  coefIn.value = "1.0";
+  renderCatalog();
+  renderSelected();
+  updateTotal();
 });
+
+document.getElementById("selected-toggle").addEventListener("click", () => {
+  selectedCollapsed = !selectedCollapsed;
+  selectedList.classList.toggle("hidden", selectedCollapsed);
+  selectedChevron.textContent = selectedCollapsed ? "Развернуть" : "Свернуть";
+});
+
+function populateCats() {
+  DATA.forEach((group, idx) => {
+    const opt = document.createElement("option");
+    opt.value = String(idx);
+    opt.textContent = group.cat;
+    catSel.appendChild(opt);
+  });
+}
 
 function isBlocked(tag) {
   if (!tag) return false;
-  if (tag === 'lenta_pack' && state.rules.lenta !== 'pack') return true;
-  if (tag === 'lenta_step' && state.rules.lenta !== 'steps') return
+  if (tag === "lenta_pack" && RULES.lenta !== "pack") return true;
+  if (tag === "lenta_step" && RULES.lenta !== "steps") return true;
+  if (tag === "metal_base" && RULES.metal !== "base") return true;
+  if (tag === "metal_loft" && RULES.metal !== "loft") return true;
+  if (tag === "roof_simple" && RULES.roof !== "simple") return true;
+  if (tag === "roof_complex" && RULES.roof !== "complex") return true;
+  if (tag === "ceil_pvc" && RULES.ceil !== "pvc") return true;
+  if (tag === "ceil_fabric" && RULES.ceil !== "fabric") return true;
+  if (tag === "deck_straight" && RULES.deck !== "straight") return true;
+  if (tag === "deck_diag" && RULES.deck !== "diag") return true;
+  return false;
+}
+
+function fmt(n) {
+  return Math.round(n).toLocaleString("ru-RU") + " ₽";
+}
+
+function getCoef() {
+  const v = parseFloat(coefIn.value);
+  return isNaN(v) || v <= 0 ? 1 : v;
+}
+
+function renderCatalog() {
+  const q = searchIn.value.trim().toLowerCase();
+  const selCat = catSel.value;
+  catalogEl.innerHTML = "";
+
+  DATA.forEach((group, ci) => {
+    if (selCat !== "all" && String(ci) !== selCat) return;
+    const matched = group.items
+      .map((item, ii) => ({ item, ii }))
+      .filter(({ item }) => !q || item[0].toLowerCase().includes(q));
+    if (!matched.length) return;
+
+    const block = document.createElement("div");
+    block.className = "cat-block";
+
+    const head = document.createElement("div");
+    head.className = "cat-head";
+    head.innerHTML = `<span>${group.cat}</span><span class="cat-count">${matched.length} поз.</span>`;
+
+    const body = document.createElement("div");
+    head.addEventListener("click", () => {
+      body.classList.toggle("hidden");
+    });
+
+    matched.forEach(({ item, ii }) => {
+      const key = `${ci}:${ii}`;
+      const [name, unit, price, tag] = item;
+      const qty = qtyMap[key] || 0;
+      const blocked = isBlocked(tag);
+
+      const row = document.createElement("div");
+      row.className = "item-row" + (qty > 0 ? " selected" : "") + (blocked ? " blocked" : "");
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "item-name";
+      nameEl.textContent = name;
+
+      const priceEl = document.createElement("div");
+      priceEl.className = "item-price";
+      priceEl.textContent = `${price.toLocaleString("ru-RU")} ₽ / ${unit}`;
+
+      const qtyEl = document.createElement("input");
+      qtyEl.type = "number";
+      qtyEl.min = "0";
+      qtyEl.step = "0.5";
+      qtyEl.className = "qty-in";
+      qtyEl.value = qty > 0 ? String(qty) : "";
+      qtyEl.placeholder = "0";
+      qtyEl.addEventListener("click", e => e.stopPropagation());
+      qtyEl.addEventListener("input", () => {
+        const val = parseFloat(qtyEl.value);
+        if (isNaN(val) || val <= 0) {
+          delete qtyMap[key];
+          row.classList.remove("selected");
+          sumEl.textContent = "";
+        } else {
+          qtyMap[key] = val;
+          row.classList.add("selected");
+          sumEl.textContent = fmt(val * price * getCoef());
+        }
+        renderSelected();
+        updateTotal();
+      });
+
+      const sumEl = document.createElement("div");
+      sumEl.className = "item-sum";
+      sumEl.textContent = qty > 0 ? fmt(qty * price * getCoef()) : "";
+
+      row.addEventListener("click", () => {
+        if (blocked) return;
+        if (!qtyMap[key]) {
+          qtyMap[key] = 1;
+          qtyEl.value = "1";
+          row.classList.add("selected");
+          sumEl.textContent = fmt(price * getCoef());
+        } else {
+          delete qtyMap[key];
+          qtyEl.value = "";
+          row.classList.remove("selected");
+          sumEl.textContent = "";
+        }
+        renderSelected();
+        updateTotal();
+      });
+
+      row.append(nameEl, priceEl, qtyEl, sumEl);
+      body.appendChild(row);
+    });
+
+    block.append(head, body);
+    catalogEl.appendChild(block);
+  });
+}
+
+function renderSelected() {
+  const keys = Object.keys(qtyMap);
+  if (!keys.length) {
+    selectedPanel.classList.add("hidden");
+    return;
+  }
+  selectedPanel.classList.remove("hidden");
+  selectedTitle.textContent = `Выбранные услуги (${keys.length})`;
+  selectedList.innerHTML = "";
+  const coef = getCoef();
+
+  keys.forEach(key => {
+    const [ci, ii] = key.split(":").map(Number);
+    const [name, unit, price, tag] = DATA[ci].items[ii];
+    if (isBlocked(tag)) return;
+    const qty = qtyMap[key];
+
+    const row = document.createElement("div");
+    row.className = "selected-row";
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "item-name";
+    nameEl.textContent = name;
+
+    const priceEl = document.createElement("div");
+    priceEl.className = "item-price";
+    priceEl.textContent = `${price.toLocaleString("ru-RU")} ₽/${unit}`;
+
+    const qtyEl = document.createElement("input");
+    qtyEl.type = "number";
+    qtyEl.min = "0";
+    qtyEl.step = "0.5";
+    qtyEl.className = "qty-in";
+    qtyEl.value = String(qty);
+    qtyEl.addEventListener("input", () => {
+      const val = parseFloat(qtyEl.value);
+      if (isNaN(val) || val <= 0) {
+        delete qtyMap[key];
+        renderCatalog();
+        renderSelected();
+      } else {
+        qtyMap[key] = val;
+        sumEl.textContent = fmt(val * price * getCoef());
+        renderCatalog();
+      }
+      updateTotal();
+    });
+
+    const sumEl = document.createElement("div");
+    sumEl.className = "item-sum";
+    sumEl.textContent = fmt(qty * price * coef);
+
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "rm-btn";
+    rm.textContent = "×";
+    rm.addEventListener("click", () => {
+      delete qtyMap[key];
+      renderCatalog();
+      renderSelected();
+      updateTotal();
+    });
+
+    row.append(nameEl, priceEl, qtyEl, sumEl, rm);
+    selectedList.appendChild(row);
+  });
+}
+
+function updateTotal() {
+  const coef = getCoef();
+  let sum = 0;
+  let count = 0;
+  Object.keys(qtyMap).forEach(key => {
+    const [ci, ii] = key.split(":").map(Number);
+    const [, , price, tag] = DATA[ci].items[ii];
+    if (isBlocked(tag)) return;
+    sum += qtyMap[key] * price * coef;
+    count++;
+  });
+  grandTotalEl.textContent = fmt(sum);
+  grandSubEl.textContent = `Выбрано позиций: ${count}` + (coef !== 1 ? ` (коэф. ×${coef})` : "");
+}
+
+document.querySelectorAll(".seg").forEach(seg => {
+  const rule = seg.dataset.rule;
+  seg.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      seg.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      RULES[rule] = btn.dataset.val;
+      renderCatalog();
+      renderSelected();
+      updateTotal();
+    });
+  });
+});
+
+searchIn.addEventListener("input", renderCatalog);
+catSel.addEventListener("change", renderCatalog);
+coefIn.addEventListener("input", () => {
+  renderCatalog();
+  renderSelected();
+  updateTotal();
+});
+
+document.getElementById("btn-copy").addEventListener("click", () => {
+  const coef = getCoef();
+  const lines = ["СМЕТА — ТЕРРИТОРИЯ РЕМОНТА", ""];
+  let total = 0;
+  Object.keys(qtyMap).forEach(key => {
+    const [ci, ii] = key.split(":").map(Number);
+    const [name, unit, price, tag] = DATA[ci].items[ii];
+    if (isBlocked(tag)) return;
+    const qty = qtyMap[key];
+    const rowSum = qty * price * coef;
+    total += rowSum;
+    lines.push(`• ${name} — ${qty} ${unit} × ${price} ₽ = ${Math.round(rowSum).toLocaleString("ru-RU")} ₽`);
+  });
+  if (coef !== 1) lines.push("", `Коэффициент: ×${coef}`);
+  lines.push("", `ИТОГО: ${Math.round(total).toLocaleString("ru-RU")} ₽`);
+
+  navigator.clipboard.writeText(lines.join("\n")).then(() => {
+    copyMsgEl.textContent = "Скопировано!";
+    setTimeout(() => copyMsgEl.textContent = "", 2000);
+  }).catch(() => {
+    copyMsgEl.textContent = "Не удалось скопировать";
+  });
+});
+
+populateCats();
+renderCatalog();
+updateTotal();
+
+try {
+  if (localStorage.getItem("tr_unlocked") === "1") {
+    lockScreen.classList.add("hidden");
+    appEl.classList.remove("hidden");
+    bottomBar.classList.remove("hidden");
+  }
+} catch (e) {}
+</script>
+</body>
+</html>
