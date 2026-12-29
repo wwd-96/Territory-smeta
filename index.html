@@ -322,9 +322,9 @@ body {
   </div>
 
   <div class="filters">
-    <input id="search-in" class="search-in" type="search" placeholder="Поиск по работам (например: обои, плитка, ПВХ, гидроизоляция, наличники)...">
+    <input id="search-in" class="search-in" type="search" placeholder="Поиск по работам (обои, люстра, мойка, мебель, двери)...">
     <select id="cat-sel" class="cat-sel">
-      <option value="all">Все 19 категорий</option>
+      <option value="all">Все 20 категорий</option>
     </select>
     <input id="coef-in" class="coef-in" type="number" step="0.05" min="0.5" max="3" value="1.0" title="Коэффициент (сложность/скидка)">
   </div>
@@ -518,6 +518,8 @@ const DATA = [
     ["Демонтаж дверных доборов", "проём", 500],
     ["Демонтаж дверных наличников", "проём", 300],
     ["Монтаж дверных наличников", "проём", 500],
+    ["Снятие дверного полотна с петель (без коробки)", "шт.", 500],
+    ["Навеска готового дверного полотна на установленные петли", "шт.", 650],
     ["Врезка скрытых петель", "шт.", 700],
     ["Регулировка и доборка фурнитуры", "шт.", 600]
   ]},
@@ -590,6 +592,10 @@ const DATA = [
     ["Чистовой монтаж розеток и выключателей (за точку)", "точка", 400],
     ["Высверливание подрозетника, вмазка и установка влагозащищённой розетки (санузел)", "точка", 1100],
     ["Подключение/установка светильника в готовое отверстие (ГКЛ / ПВХ)", "шт.", 400],
+    ["Установка люстры на монтажную планку (2 дюбеля)", "шт.", 2000],
+    ["Установка люстры на потолочный крюк", "шт.", 1500],
+    ["Сборка люстр / установка плафонов", "шт.", 600],
+    ["Монтаж потолочного крюка", "шт.", 500],
     ["Монтаж блока (3 выключателя + розетка)", "блок", 1600],
     ["Монтаж светодиодной ленты", "пог. м", 500],
     ["Врезка щита в бетон (12 мод.)", "шт.", 4000],
@@ -637,7 +643,13 @@ const DATA = [
     ["Подключение стиральной / ПММ", "шт.", 1500],
     ["Монтаж бойлера", "шт.", 3500],
     ["Монтаж эл. полотенцесушителя", "шт.", 2000],
-    ["Замена радиатора (без сварки)", "шт.", 4000]
+    ["Замена радиатора (без сварки)", "шт.", 4000],
+    ["Разметка и вырез отверстия в столешнице", "шт.", 1800],
+    ["Сверление отверстия в мойке под смеситель", "шт.", 800],
+    ["Сверление отверстия в мойке (искусственный камень)", "шт.", 2500],
+    ["Установка мойки с двойной герметизацией (спил + примыкание)", "шт.", 900],
+    ["Установка и подключение смесителя", "шт.", 1200],
+    ["Сборка и подключение сифона с переливом", "шт.", 700]
   ]},
   { cat: "11. Фасадные работы", items: [
     ["Обрешётка фасада по дереву", "м²", 350],
@@ -754,12 +766,14 @@ const DATA = [
     ["Демонтаж металлокаркаса", "м²", 500],
     ["Демонтаж проводки (наружная / скрытая)", "пог. м", 100],
     ["Демонтаж розеток / выключателей", "шт.", 100],
+    ["Демонтаж старых светильников", "шт.", 300],
     ["Демонтаж люстры", "шт.", 300],
     ["Демонтаж щитка (накладной / встроенный)", "шт.", 1000],
     ["Демонтаж радиатора", "шт.", 1000],
     ["Демонтаж полотенцесушителя", "шт.", 1200],
     ["Демонтаж старого унитаза (с отсоединением, без выноса)", "шт.", 1500],
     ["Демонтаж старой ванны (сталь / чугун / акрил, без выноса)", "шт.", 2500],
+    ["Демонтаж старой мойки со смесителем", "шт.", 1000],
     ["Демонтаж старых труб", "пог. м", 250],
     ["Демонтаж обшивки фасада", "м²", 250],
     ["Демонтаж террасы", "м²", 350],
@@ -829,6 +843,19 @@ const DATA = [
     ["Покраска обоев (в 2 слоя)", "м²", 320],
     ["Поклейка потолочного плинтуса / молдингов", "пог. м", 300],
     ["Снятие и установка накладок розеток/выключателей", "точка", 200]
+  ]},
+  { cat: "20. Перестановка мебели", items: [
+    ["Малогабаритная мебель (до 100 см, до 30 кг) — перенос без разборки", "ед.", 600],
+    ["Малогабаритная мебель (до 100 см, до 30 кг) — с частичной разборкой и сборкой", "ед.", 1400],
+    ["Среднегабаритная мебель (100–180 см, до 60 кг) — перенос без разборки", "ед.", 1100],
+    ["Среднегабаритная мебель (100–180 см, до 60 кг) — с частичной разборкой и сборкой", "ед.", 2500],
+    ["Крупногабаритная мебель (180–250 см, до 100 кг) — перенос без разборки", "ед.", 1800],
+    ["Крупногабаритная мебель (180–250 см, до 100 кг) — с частичной разборкой и сборкой", "ед.", 4200],
+    ["Негабаритная / тяжёлая мебель (свыше 250 см или >100 кг) — перенос без разборки", "ед.", 2800],
+    ["Негабаритная / тяжёлая мебель (свыше 250 см или >100 кг) — с частичной разборкой и сборкой", "ед.", 6500],
+    ["Перенос загруженной мебели (надбавка к базовому тарифу, +40%)", "ед.", 0, "furniture_loaded"],
+    ["Защита напольного покрытия (картон / войлок)", "комн.", 500],
+    ["Регулировка фасадов и выравнивание по уровню после перестановки", "ед.", 500]
   ]}
 ];
 
@@ -915,6 +942,27 @@ function getCoef() {
   return (isFinite(c) && c > 0) ? c : 1;
 }
 
+function getFurnitureBaseSum() {
+  let base = 0;
+  Object.entries(qty).forEach(([key, v]) => {
+    if (!v || v <= 0) return;
+    const [ci, ii] = key.split('-').map(Number);
+    if (ci !== 19) return;
+    const item = DATA[ci].items[ii];
+    if (item[3] === 'furniture_loaded') return;
+    base += v * item[2];
+  });
+  return base;
+}
+
+function getItemUnitPrice(ci, ii) {
+  const item = DATA[ci].items[ii];
+  if (item[3] === 'furniture_loaded') {
+    return getFurnitureBaseSum() * 0.4;
+  }
+  return item[2];
+}
+
 function setQty(key, val) {
   const num = parseFloat(val);
   if (!isFinite(num) || num <= 0) delete qty[key];
@@ -941,13 +989,17 @@ function renderSelected() {
 
   entries.forEach(([key, v]) => {
     const [ci, ii] = key.split('-').map(Number);
-    const [name, unit, price] = DATA[ci].items[ii];
-    const sum = v * price * coef;
+    const [name, unit, , tag] = DATA[ci].items[ii];
+    const unitPrice = getItemUnitPrice(ci, ii);
+    const sum = tag === 'furniture_loaded' ? unitPrice * coef : v * unitPrice * coef;
+    const priceLabel = tag === 'furniture_loaded'
+      ? `+40% (${Math.round(unitPrice).toLocaleString('ru-RU')} ₽)`
+      : `${Math.round(unitPrice).toLocaleString('ru-RU')} ₽/${unit}`;
     const row = document.createElement('div');
     row.className = 'selected-row';
     row.innerHTML = `
       <div class="item-name">${name}</div>
-      <div class="item-price">${price.toLocaleString('ru-RU')} ₽/${unit}</div>
+      <div class="item-price">${priceLabel}</div>
       <input class="qty-in" type="number" min="0" step="0.5" value="${v}">
       <div class="item-sum">${fmt(sum)}</div>
       <button type="button" class="rm-btn" title="Удалить">✕</button>
@@ -1001,13 +1053,18 @@ function renderCatalog() {
         const key = `${ci}-${ii}`;
         const blocked = isBlocked(tag);
         const curQty = blocked ? 0 : (qty[key] || 0);
+        const unitPrice = getItemUnitPrice(ci, ii);
+        const sum = tag === 'furniture_loaded' ? unitPrice * coef : curQty * unitPrice * coef;
+        const priceLabel = tag === 'furniture_loaded'
+          ? '+40% к мебели'
+          : `${price.toLocaleString('ru-RU')} ₽/${unit}`;
         const row = document.createElement('div');
         row.className = 'item-row' + (curQty > 0 ? ' selected' : '') + (blocked ? ' blocked' : '');
         row.innerHTML = `
           <div class="item-name">${name}</div>
-          <div class="item-price">${price.toLocaleString('ru-RU')} ₽/${unit}</div>
+          <div class="item-price">${priceLabel}</div>
           <input class="qty-in" type="number" min="0" step="0.5" value="${curQty || ''}" placeholder="0">
-          <div class="item-sum">${curQty ? fmt(curQty * price * coef) : '—'}</div>
+          <div class="item-sum">${curQty ? fmt(sum) : '—'}</div>
         `;
         const inp = row.querySelector('input');
         inp.addEventListener('click', e => e.stopPropagation());
@@ -1031,7 +1088,8 @@ function updateTotals() {
     const [ci, ii] = key.split('-').map(Number);
     const item = DATA[ci].items[ii];
     if (isBlocked(item[3])) return;
-    total += v * item[2] * coef;
+    const unitPrice = getItemUnitPrice(ci, ii);
+    total += (item[3] === 'furniture_loaded' ? unitPrice : v * unitPrice) * coef;
     count++;
   });
   document.getElementById('grand-total').textContent = fmt(total);
@@ -1056,16 +1114,21 @@ document.getElementById('btn-reset').addEventListener('click', () => {
 
 document.getElementById('btn-copy').addEventListener('click', () => {
   const coef = getCoef();
-  const lines = ['СМЕТА — ТЕРРИТОРИЯ РЕМОНТА', 'Тел.: 8 921 917-77-01', ''];
+  const lines = ['СМЕТА — ТЕРРИТОРИЯ РЕМОНТА', 'Тел.: +7 921 917-77-01', ''];
   let total = 0;
   Object.entries(qty).forEach(([key, v]) => {
     if (!v || v <= 0) return;
     const [ci, ii] = key.split('-').map(Number);
-    const [name, unit, price, tag] = DATA[ci].items[ii];
+    const [name, unit, , tag] = DATA[ci].items[ii];
     if (isBlocked(tag)) return;
-    const sum = v * price * coef;
+    const unitPrice = getItemUnitPrice(ci, ii);
+    const sum = (tag === 'furniture_loaded' ? unitPrice : v * unitPrice) * coef;
     total += sum;
-    lines.push(`• ${name} — ${v} ${unit} × ${price} ₽ = ${Math.round(sum).toLocaleString('ru-RU')} ₽`);
+    if (tag === 'furniture_loaded') {
+      lines.push(`• ${name} — ${Math.round(sum).toLocaleString('ru-RU')} ₽`);
+    } else {
+      lines.push(`• ${name} — ${v} ${unit} × ${Math.round(unitPrice)} ₽ = ${Math.round(sum).toLocaleString('ru-RU')} ₽`);
+    }
   });
   lines.push('', `Коэффициент: ×${coef.toFixed(2)}`, `ИТОГО: ${fmt(total)}`, '*Ориентировочный расчёт, точная смета после замера.');
   const text = lines.join('\n');
