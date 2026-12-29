@@ -1031,12 +1031,7 @@ function renderCatalog() {
     if (catFilter !== 'all' && Number(catFilter) !== ci) return;
     const matches = group.items
       .map((item, ii) => ({ item, ii }))
-      const queryWords = q.toLowerCase().split(/\s+/).filter(Boolean);
-const matches = group.items
-  .map((item, ii) => ({ item, ii }))
-  .filter(({ item }) => {
-    if (queryWords.length === 0) return true;
-    return queryWords.every(word => item[0].toLowerCase().includes(word));});
+      .filter(({ item }) => !q || item[0].toLowerCase().includes(q));
     if (!matches.length) return;
 
     const block = document.createElement('div');
@@ -1053,7 +1048,12 @@ const matches = group.items
     block.appendChild(head);
 
     if (!isCollapsed) {
-      matches.forEach(({ item, ii }) => {
+      const queryWords = q.toLowerCase().split(/\s+/).filter(Boolean);
+const matches = group.items
+  .map((item, ii) => ({ item, ii }))
+  .filter(({ item }) => {
+    if (queryWords.length === 0) return true;
+    return queryWords.every(word => item[0].toLowerCase().includes(word)); });
         const [name, unit, price, tag] = item;
         const key = `${ci}-${ii}`;
         const blocked = isBlocked(tag);
