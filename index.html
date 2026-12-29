@@ -1031,7 +1031,12 @@ function renderCatalog() {
     if (catFilter !== 'all' && Number(catFilter) !== ci) return;
     const matches = group.items
       .map((item, ii) => ({ item, ii }))
-      .filter(({ item }) => !q || item[0].toLowerCase().includes(q));
+      const queryWords = q.toLowerCase().split(/\s+/).filter(Boolean);
+const matches = group.items
+  .map((item, ii) => ({ item, ii }))
+  .filter(({ item }) => {
+    if (queryWords.length === 0) return true;
+    return queryWords.every(word => item[0].toLowerCase().includes(word));});
     if (!matches.length) return;
 
     const block = document.createElement('div');
