@@ -353,7 +353,7 @@ body {
 </div>
 
 <script>
-const MASTER_PASS = 'K.Wwd.96.';
+const MASTER_PASS = '2026';
 
 const DATA = [
   { cat: "1. Штукатурные и малярные работы (включая декоративку)", items: [
@@ -592,7 +592,7 @@ const DATA = [
     ["Чистовой монтаж розеток и выключателей (за точку)", "точка", 400],
     ["Высверливание подрозетника, вмазка и установка влагозащищённой розетки (санузел)", "точка", 1100],
     ["Подключение/установка светильника в готовое отверстие (ГКЛ / ПВХ)", "шт.", 400],
-    ["Установка люстры на монтажную планку", "шт.", 2000],
+    ["Установка люстры на монтажную планку (2 дюбеля)", "шт.", 2000],
     ["Установка люстры на потолочный крюк", "шт.", 1500],
     ["Сборка люстр / установка плафонов", "шт.", 600],
     ["Монтаж потолочного крюка", "шт.", 500],
@@ -1048,12 +1048,7 @@ function renderCatalog() {
     block.appendChild(head);
 
     if (!isCollapsed) {
-      const queryWords = q.toLowerCase().split(/\s+/).filter(Boolean);
-const matches = group.items
-  .map((item, ii) => ({ item, ii }))
-  .filter(({ item }) => {
-    if (queryWords.length === 0) return true;
-    return queryWords.every(word => item[0].toLowerCase().includes(word)); });
+      matches.forEach(({ item, ii }) => {
         const [name, unit, price, tag] = item;
         const key = `${ci}-${ii}`;
         const blocked = isBlocked(tag);
